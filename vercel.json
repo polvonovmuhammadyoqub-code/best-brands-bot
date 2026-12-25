@@ -1,0 +1,12 @@
+{
+  "regions": ["fra1"],
+  "functions": {"api/*.js": {"maxDuration": 60}},
+  "rewrites": [
+    {"source": "/config.js", "destination": "/api/data?f=config"},
+    {"source": "/products.js", "destination": "/api/data?f=products"}
+  ],
+  "headers": [
+    {"source": "/img/(.*)", "headers": [{"key": "Cache-Control", "value": "public, max-age=604800"}]},
+    {"source": "/admin.html", "headers": [{"key": "X-Robots-Tag", "value": "noindex"}]}
+  ]
+}

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>best brands do‘koni</title>
+<meta name="claude:search" content="Premium onlayn kiyim do‘koni: erkaklar va ayollar kiyimi, poyabzal, aksessuarlar. Scroll qilinganda aylanadigan krossovka, ichiga kirib ko‘riladigan garderob, filtrli katalog, savat va Telegram orqali buyurtma formasi bor. To‘q zaytun, krem va yong‘oq ranglarida. Clothing store, fashion shop, e-commerce site.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="bot/logo.jpg"><meta property="og:image" content="bot/salom.jpg">
+<link rel="preload" as="image" href="img/s/00.webp" fetchpriority="high">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant:wght@500;600&family=Manrope:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <a class="logo" href="#kirish">best brands</a>
+  <nav aria-label="Bo‘limlar"><a href="#garderob">Garderob</a><a href="#katalog">Katalog</a><a href="#aloqa">Aloqa</a></nav>
+  <button id="cartBtn" class="cart" aria-label="Savatni ochish">Savat <b id="cartN">0</b></button>
+</header>
+
+<main>
+<section id="kirish">
+  <div class="stage">
+    <div class="glow"></div>
+    <div class="ghost" aria-hidden="true"><span>best</span> <span>brands</span></div>
+    <div class="shoe" id="shoe"><div class="swing">
+      <canvas id="cv" width="840" height="756" role="img" aria-label="Ipga osilgan krem rangli charm krossovka"></canvas>
+      <button class="plus" id="shoePlus" aria-label="Krem krossovkani ko‘rish"><i></i></button>
+    </div></div>
+    <div class="say a" id="sayA">
+      <h1>Uzoq kiyiladigan kiyimlar</h1>
+      <p>Erkaklar va ayollar uchun kiyim, poyabzal va aksessuarlar. Toshkent.</p>
+      <div class="btns"><a class="btn gold" href="#katalog">Katalog</a><a class="btn line" id="tgHero" target="_blank" rel="noopener">Telegram</a></div>
+    </div>
+    <div class="say b" id="sayB">
+      <h2>Har tomondan ko‘ring</h2>
+      <p>Silliq charm, zamsh tovon, kauchuk taglik.</p>
+      <button class="btn line" id="shoeOpen"></button>
+    </div>
+  </div>
+</section>
+
+<section id="garderob">
+  <div class="stage wood">
+    <div class="cam" id="cam"><img id="wImg" alt="Yong‘oq yog‘ochli garderob: ilgichda sakkizta kiyim, tokchada to‘rt juft poyabzal va sumka" decoding="async"><div id="spots"></div></div>
+    <div class="shade"></div>
+    <div class="whead" id="whead"><h2>Do‘kon garderobi</h2><p>Kiyim ustidagi belgini bosing yoki pastga suring.</p></div>
+    <div class="wbar" id="wbar"><div><strong id="wName"></strong><span id="wPrice"></span></div><span id="wNum"></span><button class="plusb" id="wPlus" aria-label="Mahsulotni ko‘rish"></button></div>
+  </div>
+</section>
+
+<section id="katalog">
+  <div class="khead"><h2>Katalog</h2><p id="kCount" aria-live="polite"></p></div>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Qidirish: palto, krossovka…" aria-label="Mahsulot qidirish" autocomplete="off">
+    <select id="sort" aria-label="Saralash"><option value="">Tavsiya tartibi</option><option value="up">Avval arzoni</option><option value="down">Avval qimmati</option></select>
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="Turi bo‘yicha filtr"></div>
+  <div class="grid" id="grid"></div>
+  <p class="none" id="none" hidden>Bunday mahsulot topilmadi. <button class="link" id="reset">Filtrni tozalash</button></p>
+</section>
+</main>
+
+<footer id="aloqa">
+  <div><h2>Savolingiz bormi?</h2><p>O‘lcham, mavjudlik yoki yetkazish haqida Telegramda yozing yoki qo‘ng‘iroq qiling.</p>
+  <div class="btns"><a class="btn gold" id="tgFoot" target="_blank" rel="noopener"></a><a class="btn line" id="telFoot"></a></div></div>
+  <ol><li>Kiyim va o‘lchamni tanlab, savatga qo‘shing.</li><li>Ism, telefon va manzilni yozing.</li><li id="qadam3">Tayyor matnni Telegramda yuboring. Mavjudlik va to‘lovni sotuvchi tasdiqlaydi.</li></ol>
+  <p class="fine">best brands, Toshkent. Suratlar AI yordamida tayyorlangan. Narx, o‘lcham va tavsiflar hozircha namuna.</p>
+</footer>
+
+<button id="mini" hidden></button>
+
+<dialog id="pd" aria-labelledby="pName"><button class="x" data-close aria-label="Yopish"></button><div class="pwrap">
+  <img id="pImg" alt=""><div class="pinfo">
+  <h2 id="pName"></h2><p class="price" id="pPrice"></p><p id="pDesc"></p>
+  <fieldset><legend>O‘lcham</legend><div class="opts" id="pSizes"></div><p class="err" id="pErr" role="alert"></p></fieldset>
+  <fieldset><legend>Rang: <span id="pColor"></span></legend><div class="opts" id="pColors"></div><p class="hint" id="pHint"></p></fieldset>
+  <div class="buy"><div class="qty"><button id="pMinus" aria-label="Kamaytirish">−</button><output id="pQty">1</output><button id="pPlus" aria-label="Ko‘paytirish">+</button></div><button class="btn dark" id="pAdd">Savatga qo‘shish</button></div>
+  <a class="btn outline" id="pAsk" target="_blank" rel="noopener">Telegramda so‘rash</a>
+</div></div></dialog>
+
+<dialog id="cd" aria-labelledby="cTitle"><button class="x" data-close aria-label="Yopish"></button>
+  <div id="cView"><h2 id="cTitle">Savat</h2><div id="lines"></div><div class="sum" id="cSum"></div></div>
+  <form id="of" hidden novalidate>
+    <button type="button" class="link" id="back">Savatga qaytish</button>
+    <h2>Buyurtma va to‘lov</h2>
+    <div class="two"><label>Ism<input id="fIsm" autocomplete="given-name" required></label><label>Familiya<input id="fFam" autocomplete="family-name" required></label></div>
+    <label>Telefon raqam<input id="fTel" type="tel" inputmode="tel" autocomplete="tel" placeholder="+998 90 123 45 67" required></label>
+    <label>Telegram username<input id="fTg" placeholder="@username" autocapitalize="none" autocomplete="off" spellcheck="false" required></label>
+    <div class="seg" role="radiogroup" aria-label="Olish usuli"><label><input type="radio" name="usul" id="uY" value="Yetkazish" checked><span>Yetkazish</span></label><label><input type="radio" name="usul" id="uO" value="Olib ketish"><span>Olib ketish</span></label></div>
+    <label id="lMan">Manzil<input id="fMan" autocomplete="street-address" placeholder="Tuman, ko‘cha, uy, xonadon" required></label>
+    <p class="hint" id="pick" hidden></p>
+    <div class="pay"><h3>To‘lov: kartaga o‘tkazma</h3><p id="shopCard"></p>
+    <label>Kartangizning oxirgi 4 raqami<input id="fKar" inputmode="numeric" maxlength="4" placeholder="1234" autocomplete="off" required></label>
+    <p class="hint">Sotuvchi to‘lovingizni shundan taniydi. To‘liq karta raqami, muddati, CVV va SMS kodni hech kimga yozmang.</p></div>
+    <label>Izoh (ixtiyoriy)<textarea id="fIz" rows="2"></textarea></label>
+    <div class="sum" id="fSum"></div>
+    <p class="err" id="fErr" role="alert"></p>
+    <a class="btn dark" id="send" target="_blank" rel="noopener">Buyurtma berish</a>
+    <button type="button" class="btn outline" id="copy">Matnni nusxalash</button>
+    <div id="done" hidden><p id="doneT" role="status"></p><textarea id="raw" readonly rows="7" aria-label="Buyurtma matni"></textarea><button type="button" class="link" id="clear">Yubordim, savatni bo‘shatish</button></div>
+  </form>
+</dialog>
+<div id="toast" role="status"></div>
+<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="config.js"></script><script src="products.js"></script><script src="app.js"></script>
+</body></html>
