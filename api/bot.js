@@ -57,7 +57,7 @@ async function claim(d, u) {
   const { v } = await update('shop', x => { if (x.admins.some(a => a.super)) return false; x.admins = [{ id: u.id, nom: u.first_name || u.username, super: true }, ...x.admins.filter(a => a.id !== u.id)]; });
   return v;
 }
-async function obuna(id) { let on; const { v } = await update('shop', d => { on = !d.subs.includes(id); d.subs = on ? [...d.subs, id] : d.subs.filter(i => i !== id); }); return { on, v }; }
+async function obuna(id) { let on; const { v } = await update('shop', d => { on = !d.subs.includes(id); d.subs = on ? [...d.subs, id] : d.subs.filter(i => i !== id); }); console.log('obuna', on ? 'yoqildi' : 'o‘chirildi', v.subs.length); return { on, v }; }
 
 async function message(m) {
   if (m.chat.type !== 'private') return; const id = m.chat.id, x = (m.text || '').trim(); let d = await claim(await shop(), m.from);
