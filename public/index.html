@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <title>best brands do‘koni</title>
-<meta name="claude:search" content="Premium onlayn kiyim do‘koni: erkaklar va ayollar kiyimi, poyabzal, aksessuarlar. Scroll qilinganda aylanadigan krossovka, ichiga kirib ko‘riladigan garderob, filtrli katalog, savat va Telegram orqali buyurtma formasi bor. To‘q zaytun, krem va yong‘oq ranglarida. Clothing store, fashion shop, e-commerce site.">
+<meta name="claude:search" content="Premium onlayn kiyim do‘koni: erkaklar va ayollar kiyimi, poyabzal, aksessuarlar. Scroll qilinganda aylanadigan krossovka, yonga suriladigan veshalka, filtrli katalog, savat va Telegram orqali buyurtma formasi bor. To‘q zaytun, krem va yong‘oq ranglarida. Clothing store, fashion shop, e-commerce site.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="bot/logo.jpg"><meta property="og:image" content="bot/salom.jpg">
-<link rel="preload" as="image" href="img/s/00.webp" fetchpriority="high">
+<link rel="preload" as="image" href="img/s/00.webp" fetchpriority="high"><link rel="preload" as="image" href="img/s/q0.webp">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant:wght@500;600&family=Manrope:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="preload" as="script" href="config.js"><link rel="preload" as="script" href="products.js"><link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Cormorant:wght@500;600&family=Manrope:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <header id="top">
@@ -41,12 +41,10 @@
 </section>
 
 <section id="garderob">
-  <div class="stage wood">
-    <div class="cam" id="cam"><img id="wImg" alt="Yong‘oq yog‘ochli garderob: ilgichda sakkizta kiyim, tokchada to‘rt juft poyabzal va sumka" decoding="async"><div id="spots"></div></div>
-    <div class="shade"></div>
-    <div class="whead" id="whead"><h2>Do‘kon garderobi</h2><p>Kiyim ustidagi belgini bosing yoki pastga suring.</p></div>
-    <div class="wbar" id="wbar"><div><strong id="wName"></strong><span id="wPrice"></span></div><span id="wNum"></span><button class="plusb" id="wPlus" aria-label="Mahsulotni ko‘rish"></button></div>
-  </div>
+  <div class="whead"><h2>Do‘kon garderobi</h2><p id="wHint"><span aria-hidden="true">‹</span> Yonga suring <span aria-hidden="true">›</span></p></div>
+  <div class="rack" id="rack" tabindex="0" role="group" aria-label="Veshalkadagi kiyimlar, yonga suriladi"><div class="wall" id="wall"></div></div>
+  <button class="arr l" id="wL" aria-label="Oldingi kiyim">‹</button><button class="arr r" id="wR" aria-label="Keyingi kiyim">›</button>
+  <div class="wbar"><div><strong id="wName"></strong><span id="wPrice"></span></div><span id="wNum"></span><button class="plusb" id="wPlus" aria-label="Mahsulotni ko‘rish"></button></div>
 </section>
 
 <section id="katalog">
@@ -102,5 +100,7 @@
   </form>
 </dialog>
 <div id="toast" role="status"></div>
-<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="config.js"></script><script src="products.js"></script><script src="app.js"></script>
+<script>/* faqat Telegram ichida kerak: oddiy brauzerda saytni kuttirmasin */
+let tgIn=/tgWebApp/.test(location.hash);try{tgIn=tgIn||!!sessionStorage.__telegram__initParams}catch{}
+if(tgIn)document.write('<script src="https://telegram.org/js/telegram-web-app.js"><\/script>')</script><script src="config.js"></script><script src="products.js"></script><script src="app.js?v=3"></script>
 </body></html>

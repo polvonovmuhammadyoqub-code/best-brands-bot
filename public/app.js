@@ -1,5 +1,6 @@
 {
 const ITEMS=PRODUCTS.filter(p=>!p.yashir);
+for(const p of ITEMS)if(/^img\/p\d+\.webp$/.test(p.surat)){p.asl=1;p.surat+='?v=3'}   // yangilangan suratlar eski keshdan chiqmasin
 const $=i=>document.getElementById(i), html=document.documentElement;
 const byId=Object.fromEntries(ITEMS.map(p=>[p.id,p]));
 const som=n=>String(n).replace(/\B(?=(\d{3})+$)/g,' ')+' so‘m';
@@ -126,28 +127,49 @@ if(TG){TG.ready();TG.expand();try{TG.disableVerticalSwipes();TG.setHeaderColor('
 $('clear').onclick=()=>{cart=[];$('done').hidden=true;$('fKar').value='';drawCart();$('cd').close();toast('Rahmat!')};
 
 /* ---------- krossovka ---------- */
-const N=SHOP.kadrlar,ctx=$('cv').getContext('2d'),fr=[];let drawn=-1;
+/* Aylanish 4 ta yengil varaqda (har birida 14 kadr): birinchisi kelishi bilan aylanadi, qolganlari silliqlaydi.
+   Barmoq to'xtaganda shu kadrning tiniq nusxasi qo'yiladi. */
+const N=56,ctx=$('cv').getContext('2d'),sh=[],hq={};let drawn='',at=0,st;
 const hero=byId['krossovka-gum']||ITEMS[0];$('shoeOpen').textContent=`Ko‘rish, ${som(hero.narx)}`;$('shoePlus').onclick=$('shoeOpen').onclick=()=>openP(hero.id);
-function frame(i){let k=i;while(k>0&&!(fr[k]&&fr[k].ok))k--;const im=fr[k];if(!im||!im.ok||k===drawn)return;drawn=k;ctx.clearRect(0,0,840,756);ctx.drawImage(im,0,0)}
-const get=i=>new Promise(r=>{const im=fr[i]=new Image;im.onload=()=>{im.ok=true;r()};im.onerror=r;im.src=`img/s/${String(i).padStart(2,'0')}.webp`});
-/* avval 1-kadr, keyin qolgan kadrlar, keyin garderob */
-get(0).then(async()=>{frame(0);const o=[];for(const s of [8,4,2,1])for(let i=0;i<N;i+=s)if(!o.includes(i)&&i)o.push(i);
-  const run=async()=>{while(o.length)await get(o.shift())};await Promise.all([run(),run(),run(),run()]);drawn=-1;wake();wLoad()});
-let wStarted;const wLoad=()=>{if(!wStarted){wStarted=1;$('wImg').src='img/garderob.webp'}};
+const pic=src=>{const im=new Image;im.src=src;return im.decode().then(()=>im)};
+function paint(k,im,...r){if(k===drawn)return;drawn=k;ctx.clearRect(0,0,840,756);ctx.drawImage(im,...r)}
+const PH=[0,2,1,3];   // varaqlar tartibi: 0,4,8… keyin 2,6,10… keyin toqlar
+function frame(i){at=i;clearTimeout(st);
+  if(hq[i]?.width)return paint('h'+i,hq[i],0,0);
+  let best,d=99;for(let k=0;k<N;k++){const s=PH.indexOf(k%4);if(!sh[s])continue;const e=Math.min(Math.abs(k-i),N-Math.abs(k-i));if(e<d){d=e;best=[s,k>>2,k]}}
+  if(best){const [s,c,k]=best,w=sh[s].width/7,h=sh[s].height/2;paint('s'+k,sh[s],c%7*w,(c/7|0)*h,w,h,0,0,840,756)}
+  if(sh.filter(Boolean).length===4)st=setTimeout(()=>{if(!hq[i])hq[i]=pic(`img/s/${String(i).padStart(2,'0')}.webp`).then(im=>{hq[i]=im;if(at===i)frame(i)}).catch(()=>delete hq[i])},140)}
+hq[0]=pic('img/s/00.webp').then(im=>{hq[0]=im;if(at===0)frame(0)}).catch(()=>delete hq[0]);
+(async()=>{
+  for(let s=0;s<4;s++){try{sh[s]=await pic(`img/s/q${s}.webp`)}catch{}if(at)frame(at)}rackLoad()})();
 
-/* ---------- garderob kamerasi ---------- */
-const order2=['palto-tuya','bomber-zaytun','sviter-orma','kosuxa-qora','futbolka-oq','vodolazka-jigar','blazer-kok','trench-bej','sumka-konyak','tufli-bej','chelsi-qora','lofer-zamsh','krossovka-oq'];
-const W=order2.map(i=>byId[i]).filter(p=>p&&p.garderob),AR=2720/1536;
-$('spots').innerHTML=W.map((p,i)=>`<button class="spot" data-i="${i}" style="left:${p.garderob.x}%;top:${p.garderob.y}%" aria-label="${esc(p.nom)}, ${som(p.narx)}"><i></i></button>`).join('');
-$('spots').onclick=e=>{const b=e.target.closest('.spot');if(b)openP(W[b.dataset.i].id)};$('wPlus').onclick=()=>openP(W[wi<0?0:wi].id);
-const spots=[...$('spots').children];
-let vw,vh,base,cams,wi=-2,hTop,hLen,wTop,wLen,kTop;
-function measure(){vw=html.clientWidth;vh=document.querySelector('.stage').clientHeight;const wide=vw>=900;
-  const z=wide?Math.max(vw*2.5,vh*2.1*AR):Math.max(vw*4.6,vh*1.45*AR);base=z;$('cam').style.width=z+'px';$('cam').style.height=z/AR+'px';
-  const cover=wide?Math.max(vw,vh*AR):vw;
-  const fit=(x,y,s)=>{const w=z*s,h=w/AR;return{s,x:w<=vw?(vw-w)/2:clamp(vw/2-x*w,vw-w,0),y:h<=vh?(vh-h)/2:clamp(vh*.47-y*h,vh-h-(y>.7?vh*.1:0),0)}};
-  cams=[fit(.5,.5,cover/z),...W.map(p=>{const g=p.garderob;return fit(g.x/100,g.y/100,g.y>70?.94:1)})];
-  const a=$('kirish'),b=$('garderob');hTop=a.offsetTop;hLen=a.offsetHeight-vh;wTop=b.offsetTop;wLen=b.offsetHeight-vh;kTop=$('katalog').offsetTop;wi=-2;wake()}
+/* ---------- veshalka: yonga suriladi, pastga suringanda sahifa davom etadi ---------- */
+/* [mahsulot, rasm, eni, bo'yi, ilgak o'rni, tagidagi poyabzal] ; o'lchamlar bitta masshtabda */
+const RACK=[['palto-tuya','palto',326,914,.509],['bomber-zaytun','bomber',323,672,.539,['krossovka-oq','kros',233,155]],['sviter-orma','sviter',290,690,.533,['lofer-zamsh','lofer',223,157]],['kosuxa-qora','kos2',385,580,.506,['chelsi-qora','chelsi',213,272]],['trench-bej','trench',310,903,.528],['futbolka-oq','tee',312,659,.481,['tufli-bej','tufli',188,199]],['vodolazka-jigar','vodo',290,690,.449],['blazer-kok','blazer',337,688,.484,['sumka-konyak','sumka',340,309]],['shim-kulrang','shimk',330,797,.505],['svitshot-kulrang','svit',430,563,.5]];
+const ok=r=>r&&byId[r[0]]?.asl;   // admin suratini almashtirgan yoki yashirgan kiyim veshalkaga chiqmaydi
+const W=RACK.filter(ok),wall=$('wall'),rack=$('rack');
+const sp=(r,c,x)=>`<button class="${c}" data-id="${r[0]}" aria-label="${esc(byId[r[0]].nom)}, ${som(byId[r[0]].narx)}" style="--w:${r[2]};--h:${r[3]};--x:${x}"><img data-src="img/v/${r[1]}.webp" alt="" width="${r[2]}" height="${r[3]}" decoding="async" draggable="false"></button>`;
+wall.innerHTML=W.map(r=>`<div class="slot">${sp(r,'hang',r[4])}${ok(r[5])?sp(r[5],'shoeb',.5):''}</div>`).join('');
+$('garderob').hidden=!W.length;
+function rackLoad(){if(wall.classList.contains('bor'))return;wall.classList.add('bor');wall.querySelectorAll('img').forEach(i=>i.src=i.dataset.src)}
+new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();rackLoad()}},{rootMargin:'60% 0px'}).observe(rack);
+const slots=[...wall.children],hang=slots.map(s=>s.firstChild);
+let wi=-1,sx=0,sv=0,ang=0,av=0,rr=0;
+const mid=()=>{const c=rack.scrollLeft+rack.clientWidth/2;let b=0,d=1e9;slots.forEach((s,i)=>{const e=Math.abs(s.offsetLeft+s.offsetWidth/2-c);if(e<d){d=e;b=i}});return b};
+const toS=i=>{const s=slots[clamp(i,0,slots.length-1)];rack.scrollTo({left:s.offsetLeft+s.offsetWidth/2-rack.clientWidth/2,behavior:calm?'auto':'smooth'})};
+function pick(){const i=mid();if(i===wi)return;wi=i;const p=byId[W[i][0]];slots.forEach((s,k)=>s.classList.toggle('on',k===i));
+  $('wName').textContent=p.nom;$('wPrice').textContent=som(p.narx);$('wNum').textContent=`${i+1} / ${W.length}`;$('wL').disabled=!i;$('wR').disabled=i===W.length-1}
+/* surilganda kiyimlar ilgakda yengil tebranadi */
+function sway(){rr=0;const x=rack.scrollLeft;sv=x-sx;sx=x;av+=(clamp(sv*.16,-5,5)-ang)*.09;av*=.9;ang+=av;
+  hang.forEach((h,i)=>h.style.transform=`rotate(${(ang*(1+(i%3)*.18)).toFixed(2)}deg)`);
+  if(Math.abs(ang)>.03||Math.abs(av)>.03||sv)rr=requestAnimationFrame(sway);else{ang=av=0;hang.forEach(h=>h.style.transform='')}}
+if(W.length){pick();rack.addEventListener('scroll',()=>{pick();if(rack.scrollLeft>30)$('wHint').classList.add('off');if(!rr&&!calm)rr=requestAnimationFrame(sway)},{passive:true});
+  wall.onclick=e=>{const b=e.target.closest('button');if(b)openP(b.dataset.id)};$('wPlus').onclick=()=>openP(W[wi][0]);$('wL').onclick=()=>toS(wi-1);$('wR').onclick=()=>toS(wi+1);
+  /* birinchi ko'rinishda veshalka o'zi ozgina surilib, yonga surish mumkinligini bildiradi */
+  if(!calm)new IntersectionObserver((e,o)=>{if(!e[0].isIntersecting)return;o.disconnect();if(rack.scrollLeft<5){rack.style.scrollSnapType='none';rack.scrollTo({left:90,behavior:'smooth'});setTimeout(()=>{if(rack.scrollLeft<130)rack.scrollTo({left:0,behavior:'smooth'});setTimeout(()=>{rack.style.scrollSnapType='';$('wHint').classList.remove('off')},600)},650)}},{threshold:.7}).observe(rack)}
+
+let vw,vh,hTop,hLen,kTop;
+function measure(){vw=html.clientWidth;vh=document.querySelector('.stage').clientHeight;const a=$('kirish');hTop=a.offsetTop;hLen=a.offsetHeight-vh;kTop=$('katalog').offsetTop;wake()}
 
 /* ---------- scroll ---------- */
 let y=scrollY,raf=0;const wake=()=>{if(!raf)raf=requestAnimationFrame(tick)};
@@ -161,15 +183,6 @@ function draw(){
     $('shoe').style.transform=`translate(calc(-50% + ${dx}px),0) scale(${1+(wide?.0:.06)*m})`;
     const o=1-step(p,.06,.26),n=step(p,.36,.56);
     for(const [e,a,d] of [[$('sayA'),o,-(1-o)*50],[$('sayB'),n,(1-n)*60]]){e.style.opacity=a;e.style.visibility=a<.02?'hidden':'visible';e.style.transform=`translateX(${d}px)`}
-  }
-  if(y>wTop-vh*2.5)wLoad();
-  if(W.length&&y>wTop-vh&&y<wTop+wLen+vh){
-    const p=clamp((y-wTop)/wLen)*(W.length+.9)-.35,q=clamp(p,0,W.length),i=Math.min(Math.floor(q),W.length-1),f=q-i,k=i===0?ease(f):ease(clamp((f-.22)/.6));
-    const a=cams[i],b=cams[i+1],s=a.s*Math.pow(b.s/a.s,k),r=Math.abs(b.s-a.s)<1e-4?k:(s-a.s)/(b.s-a.s),X=a.x+(b.x-a.x)*r,Y=a.y+(b.y-a.y)*r;
-    $('cam').style.transform=`translate3d(${X}px,${Y}px,0) scale(${s})`;
-    $('cam').style.setProperty('--k',(vw<900&&s<.4?.82:1)/s);
-    const h=step(q,.12,.4),now=k>.5?i:i-1;$('whead').style.opacity=1-h;$('wbar').style.opacity=step(q,.5,.8);$('wbar').style.visibility=q>.5?'visible':'hidden';
-    if(now!==wi){wi=now;spots.forEach((e,j)=>e.classList.toggle('on',j===now));const w=W[Math.max(0,now)];$('wName').textContent=w.nom;$('wPrice').textContent=som(w.narx);$('wNum').textContent=`${Math.max(0,now)+1} / ${W.length}`}
   }
 }
 addEventListener('scroll',wake,{passive:true});
