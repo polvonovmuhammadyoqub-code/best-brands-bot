@@ -5,7 +5,7 @@ body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.55 Manrope,sy
 h1,h2,h3,p{margin:0}h1,h2{font-family:var(--serif);font-weight:500;line-height:1;letter-spacing:-.015em;text-wrap:balance}
 img{display:block;max-width:100%}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0}
 a{color:inherit}:focus-visible{outline:2px solid var(--gold);outline-offset:3px}[hidden]{display:none!important}
-header{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap:28px;padding:10px var(--g);color:var(--cream);transition:background .5s,color .5s}
+header{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap:clamp(8px,2.4vw,28px);padding:10px var(--g);color:var(--cream);transition:background .5s,color .5s}
 header.day{background:var(--cream);color:var(--ink)}
 .logo{font:600 27px/44px var(--serif);text-decoration:none;margin-right:auto}
 nav{display:none;gap:26px}nav a{padding:0 4px;text-decoration:none;line-height:44px}nav a:hover{text-decoration:underline;text-underline-offset:6px}
@@ -109,6 +109,15 @@ fieldset{border:0;padding:0;margin:20px 0 0}legend{font-weight:600;padding:0;mar
 .pay{background:var(--cream);border-radius:14px;padding:18px 16px;display:grid;gap:10px}.pay h3{font:500 25px/1.1 var(--serif)}.pay .hint{margin:0}
 #done{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:10px}#raw{font-size:14px}
 #toast{position:fixed;z-index:70;left:50%;top:76px;transform:translate(-50%,-20px);opacity:0;pointer-events:none;background:var(--deep);color:var(--cream);padding:12px 20px;border-radius:24px;font-weight:600;font-size:15px;transition:.4s;white-space:nowrap;max-width:92vw}#toast.on{opacity:1;transform:translate(-50%,0)}
+/* til va yoqtirganlar */
+.logo{white-space:nowrap}.wbar strong{font-size:clamp(25px,7.6vw,32px)}:lang(ru) .wbar strong{font-size:clamp(22px,6.4vw,28px)}
+@media(max-width:400px){.logo{font-size:24px}.whead h2{font-size:29px}.whead p{font-size:14px}.meta{gap:4px}.meta p{font-size:14px;white-space:nowrap}.cart{padding-left:14px;gap:8px}}
+#til{width:auto;min-height:44px;height:44px;padding:0 4px;border:0;border-radius:8px;background:none;color:inherit;font-weight:600;font-size:16px;cursor:pointer}#til option{color:var(--ink);background:var(--paper)}
+.star{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#faf6ecd9}.star svg,.chips svg{width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round;transition:fill .3s,stroke .3s}
+.star[aria-pressed=true] svg{fill:var(--gold);stroke:#9a7223}.star.pop svg{animation:hit .45s}
+.pic>.star{position:absolute;inset:8px 8px auto auto;width:44px}
+.chips svg{width:18px;height:18px;margin:-3px 6px -3px 0;display:inline-block;vertical-align:middle;stroke:currentColor}.chips b{font-variant-numeric:tabular-nums}
+.nomq{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.nomq .star{flex:none;background:var(--cream)}
 @media(hover:hover){.pic:hover img{transform:scale(1.035)}}
 @media(min-width:900px){
  nav{display:flex}.logo{font-size:30px}
@@ -116,7 +125,7 @@ fieldset{border:0;padding:0;margin:20px 0 0}legend{font-weight:600;padding:0;mar
  .glow{background:radial-gradient(44% 62% at 55% 46%,#6d7142 0,#474a2a 45%,#2b2e1800 100%)}
  .shoe{width:min(62vw,100svh)}
  .say{right:auto;bottom:auto;top:50%;translate:0 -50%;width:min(40vw,560px)}.say.b{left:auto;right:var(--g);width:min(27vw,380px)}.say.b h2{font-size:clamp(44px,5vw,76px)}
- .whead{top:86px}.whead h2{font-size:52px}.whead p{font-size:17px}.wall{--rail:19svh;--sl:calc(var(--u)*500)}.wbar{gap:30px}.wbar strong{font-size:42px}
+ .whead{top:86px}.whead h2{font-size:52px}.whead p{font-size:17px}.wall{--rail:19svh;--sl:calc(var(--u)*500)}.wbar{gap:30px}.wbar strong,:lang(ru) .wbar strong{font-size:42px}
  .arr{display:grid;place-items:center;position:absolute;z-index:2;top:46%;width:56px;height:56px;border-radius:50%;background:var(--cream);color:var(--ink);font:400 30px/1 var(--serif)}.arr.l{left:var(--g)}.arr.r{right:var(--g)}.arr:disabled{opacity:.25;cursor:default}
  .tools{grid-template-columns:minmax(0,420px) auto;justify-content:space-between}
  .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:40px 20px}.card.big{grid-row:span 2}.big .pic{aspect-ratio:auto;flex:1}.big .meta h3{font-size:36px}.meta h3{font-size:24px}

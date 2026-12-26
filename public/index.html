@@ -9,13 +9,14 @@
 <link rel="preload" as="image" href="img/s/00.webp" fetchpriority="high"><link rel="preload" as="image" href="img/s/q0.webp">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="script" href="config.js"><link rel="preload" as="script" href="products.js"><link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Cormorant:wght@500;600&family=Manrope:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <header id="top">
   <a class="logo" href="#kirish">best brands</a>
   <nav aria-label="Bo‘limlar"><a href="#garderob">Garderob</a><a href="#katalog">Katalog</a><a href="#aloqa">Aloqa</a></nav>
-  <button id="cartBtn" class="cart" aria-label="Savatni ochish">Savat <b id="cartN">0</b></button>
+  <select id="til" aria-label="Til"><option value="uz">O‘zb</option><option value="ru">Рус</option><option value="en">Eng</option></select>
+  <button id="cartBtn" class="cart" aria-label="Savatni ochish"><span>Savat</span> <b id="cartN">0</b></button>
 </header>
 
 <main>
@@ -55,7 +56,7 @@
   </div>
   <div class="chips" id="chips" role="group" aria-label="Turi bo‘yicha filtr"></div>
   <div class="grid" id="grid"></div>
-  <p class="none" id="none" hidden>Bunday mahsulot topilmadi. <button class="link" id="reset">Filtrni tozalash</button></p>
+  <p class="none" id="none" hidden><span id="noneT">Bunday mahsulot topilmadi.</span> <button class="link" id="reset">Filtrni tozalash</button></p>
 </section>
 </main>
 
@@ -70,7 +71,7 @@
 
 <dialog id="pd" aria-labelledby="pName"><button class="x" data-close aria-label="Yopish"></button><div class="pwrap">
   <img id="pImg" alt=""><div class="pinfo">
-  <h2 id="pName"></h2><p class="price" id="pPrice"></p><p id="pDesc"></p>
+  <div class="nomq"><h2 id="pName"></h2><button class="star" id="pStar"></button></div><p class="price" id="pPrice"></p><p id="pDesc"></p>
   <fieldset><legend>O‘lcham</legend><div class="opts" id="pSizes"></div><p class="err" id="pErr" role="alert"></p></fieldset>
   <fieldset><legend>Rang: <span id="pColor"></span></legend><div class="opts" id="pColors"></div><p class="hint" id="pHint"></p></fieldset>
   <div class="buy"><div class="qty"><button id="pMinus" aria-label="Kamaytirish">−</button><output id="pQty">1</output><button id="pPlus" aria-label="Ko‘paytirish">+</button></div><button class="btn dark" id="pAdd">Savatga qo‘shish</button></div>
@@ -102,5 +103,5 @@
 <div id="toast" role="status"></div>
 <script>/* faqat Telegram ichida kerak: oddiy brauzerda saytni kuttirmasin */
 let tgIn=/tgWebApp/.test(location.hash);try{tgIn=tgIn||!!sessionStorage.__telegram__initParams}catch{}
-if(tgIn)document.write('<script src="https://telegram.org/js/telegram-web-app.js"><\/script>')</script><script src="config.js"></script><script src="products.js"></script><script src="app.js?v=3"></script>
+if(tgIn)document.write('<script src="https://telegram.org/js/telegram-web-app.js"><\/script>')</script><script src="config.js"></script><script src="products.js"></script><script src="til.js?v=1"></script><script src="app.js?v=4"></script>
 </body></html>
