@@ -52,7 +52,7 @@ canvas{width:100%;height:100%;display:block}
 .slot button{position:absolute;width:calc(var(--u)*var(--w));height:calc(var(--u)*var(--h));left:calc(50% - var(--u)*var(--w)*var(--x));-webkit-tap-highlight-color:transparent}
 .slot img{width:100%;height:100%;max-width:none;user-select:none}
 .hang{top:calc(var(--rail) - 5px);transform-origin:calc(var(--x)*100%) 6px;filter:brightness(.72) drop-shadow(10px 14px 14px #0009);transition:filter .5s}.on .hang{filter:brightness(1.06) drop-shadow(14px 18px 18px #000a)}
-.shoeb{bottom:calc(17svh - 6px);filter:drop-shadow(0 6px 5px #000b)}
+.shoeb{z-index:1;bottom:calc(17svh - 5px);filter:drop-shadow(0 6px 5px #000b)}
 .arr{display:none}
 .wbar{position:absolute;z-index:2;left:var(--g);right:var(--g);bottom:max(20px,3svh);display:flex;align-items:center;gap:16px}
 .wbar div{margin-right:auto}.wbar strong{display:block;font:500 32px/1.05 var(--serif)}.wbar span{font-variant-numeric:tabular-nums;white-space:nowrap}

@@ -1,6 +1,6 @@
 {
 const ITEMS=PRODUCTS.filter(p=>!p.yashir);
-for(const p of ITEMS)if(/^img\/p\d+\.webp$/.test(p.surat)){p.asl=1;p.surat+='?v=3'}   // yangilangan suratlar eski keshdan chiqmasin
+for(const p of ITEMS)if(/^img\/p\d+\.webp$/.test(p.surat)){p.asl=1;p.surat+='?v=4'}   // yangilangan suratlar eski keshdan chiqmasin
 const $=i=>document.getElementById(i), html=document.documentElement;
 const byId=Object.fromEntries(ITEMS.map(p=>[p.id,p]));
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
@@ -159,10 +159,10 @@ hq[0]=pic('img/s/00.webp').then(im=>{hq[0]=im;if(at===0)frame(0)}).catch(()=>del
 
 /* ---------- veshalka: yonga suriladi, pastga suringanda sahifa davom etadi ---------- */
 /* [mahsulot, rasm, eni, bo'yi, ilgak o'rni, tagidagi poyabzal] ; o'lchamlar bitta masshtabda */
-const RACK=[['palto-tuya','palto',326,914,.509],['bomber-zaytun','bomber',323,672,.539,['krossovka-oq','kros',233,155]],['sviter-orma','sviter',290,690,.533,['lofer-zamsh','lofer',223,157]],['kosuxa-qora','kos2',385,580,.506,['chelsi-qora','chelsi',213,272]],['trench-bej','trench',310,903,.528],['futbolka-oq','tee',312,659,.481,['tufli-bej','tufli',188,199]],['vodolazka-jigar','vodo',290,690,.449],['blazer-kok','blazer',337,688,.484,['sumka-konyak','sumka',340,309]],['shim-kulrang','shimk',330,797,.505],['svitshot-kulrang','svit',430,563,.5]];
+const RACK=[['palto-tuya','palto',326,914,.509],['bomber-zaytun','bomber',323,672,.539,['krossovka-oq','kros',233,159]],['sviter-orma','sviter',290,690,.533,['lofer-zamsh','lofer',233,147]],['kosuxa-qora','kos2',385,580,.506,['chelsi-qora','chelsi',233,197]],['trench-bej','trench',425,721,.495],['futbolka-oq','tee',425,556,.492,['tufli-bej','tufli',225,165]],['vodolazka-jigar','vodo',400,618,.494],['blazer-kok','blazer',415,620,.497,['sumka-konyak','sumka',310,344]],['shim-kulrang','shimk',330,797,.505],['svitshot-kulrang','svit',430,563,.5]];
 const ok=r=>r&&byId[r[0]]?.asl;   // admin suratini almashtirgan yoki yashirgan kiyim veshalkaga chiqmaydi
 const W=RACK.filter(ok),wall=$('wall'),rack=$('rack');
-const sp=(r,c,x)=>`<button class="${c}" data-id="${r[0]}" aria-label="${esc(byId[r[0]].nom)}, ${som(byId[r[0]].narx)}" style="--w:${r[2]};--h:${r[3]};--x:${x}"><img data-src="img/v/${r[1]}.webp" alt="" width="${r[2]}" height="${r[3]}" decoding="async" draggable="false"></button>`;
+const sp=(r,c,x)=>`<button class="${c}" data-id="${r[0]}" aria-label="${esc(byId[r[0]].nom)}, ${som(byId[r[0]].narx)}" style="--w:${r[2]};--h:${r[3]};--x:${x}"><img data-src="img/v/${r[1]}.webp?v=4" alt="" width="${r[2]}" height="${r[3]}" decoding="async" draggable="false"></button>`;
 wall.innerHTML=W.map(r=>`<div class="slot">${sp(r,'hang',r[4])}${ok(r[5])?sp(r[5],'shoeb',.5):''}</div>`).join('');
 $('garderob').hidden=!W.length;
 function rackLoad(){if(wall.classList.contains('bor'))return;wall.classList.add('bor');wall.querySelectorAll('img').forEach(i=>i.src=i.dataset.src)}
