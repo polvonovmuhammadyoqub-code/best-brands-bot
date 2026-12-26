@@ -1,6 +1,6 @@
 import { load, update } from '../lib/store.js';
-import { tg, quiet, h, som, photo, same, HOST, SIR, BOT } from '../lib/tg.js';
-import { HOLAT, adminText, adminKb, toAdmins, setStatus, lines } from '../lib/orders.js';
+import { tg, quiet, h, som, photo, same, HOST, SIR, BOT, bor, kod } from '../lib/tg.js';
+import { HOLAT, adminText, adminKb, toAdmins, setStatus, lines, xabarBer } from '../lib/orders.js';
 
 const TUR = { ustki: '🧥 Ustki kiyim', yengil: '👕 Futbolka va sviter', shim: '👖 Shim', poyabzal: '👟 Poyabzal', aksessuar: '👜 Aksessuar' };
 const btn = (text, callback_data) => ({ text, callback_data }), app = (text, q = '') => ({ text, web_app: { url: `${HOST}/${q}` } });
@@ -15,8 +15,8 @@ const V = {   // har bir bo'lim: {text, kb} yoki {photo, text, kb}
   katalog: d => ({ text: '<b>Katalog</b>\nQaysi bo‘limni ko‘ramiz?', kb: [...Object.entries(TUR).filter(([k]) => ber(d).some(p => p.turi === k)).map(([k, v]) => [btn(`${v} (${ber(d).filter(p => p.turi === k).length})`, `l:${k}:0`)]), HOME] }),
   kiyim(d, p, nav) {
     const xabar = `Assalomu alaykum! «${p.nom}» haqida so‘ramoqchiman.`;
-    return { photo: photo(p), text: `<b>${h(p.nom)}</b>\n${som(p.narx)}\n\n${h(p.tavsif)}\n\nO‘lcham: ${p.olchamlar.map(h).join(', ')}\nRang: ${p.ranglar.map(r => h(r[0])).join(', ')}`, kb: [
-      ...(nav ? [nav] : []), [app('🛒 O‘lcham tanlash va buyurtma', '?p=' + p.id)],
+    return { photo: photo(p), text: `<b>${h(p.nom)}</b>\n${som(p.narx)}\n\n${h(p.tavsif)}\n\n${bor(p).length ? 'O‘lcham: ' + bor(p).map(h).join(', ') : '<b>Hozir sotuvda yo‘q.</b>'}\nRang: ${p.ranglar.map(r => h(r[0])).join(', ')}`, kb: [
+      ...(nav ? [nav] : []), [app(bor(p).length ? '🛒 O‘lcham tanlash va buyurtma' : '🛍 Do‘konda ko‘rish', '?p=' + p.id)],
       [{ text: '💬 Admindan so‘rash', url: `https://t.me/${d.set.telegram}?text=${encodeURIComponent(xabar)}` }, { text: '↗️ Do‘stga yuborish', url: `https://t.me/share/url?url=${encodeURIComponent(`https://t.me/${BOT}?start=p_${p.id}`)}&text=${encodeURIComponent(p.nom)}` }],
       [btn('⬅️ Bo‘limlar', 'k'), btn('Bosh menyu', 'm')]] };
   },
@@ -31,7 +31,7 @@ const V = {   // har bir bo'lim: {text, kb} yoki {photo, text, kb}
   vazn: b => ({ text: `<b>O‘lcham topish</b>\nBo‘y: ${b} sm. Vazningiz qancha?`, kb: [[45, 50, 55], [60, 65, 70], [75, 80, 85], [90, 95, 100]].map(r => r.map(n => btn(`${n} kg`, `s:${b}:${n}`))).concat([[btn('⬅️ Bo‘yni o‘zgartirish', 's')]]) }),
   olcham(d, b, w) {
     const O = ['XS', 'S', 'M', 'L', 'XL', 'XXL']; let i = w < 50 ? 0 : w < 60 ? 1 : w < 70 ? 2 : w < 80 ? 3 : w < 91 ? 4 : 5; if (b >= 185 && i < 3) i++; const s = O[i];
-    const L = ber(d).filter(p => p.olchamlar.includes(s)).slice(0, 6);
+    const L = ber(d).filter(p => bor(p).includes(s)).slice(0, 6);
     return { text: `Sizga taxminan <b>${s}</b> mos keladi (${b} sm, ${w} kg).\n\nBu taxminiy hisob: bichim har xil bo‘ladi, ikkilansangiz admindan so‘rang.${L.length ? `\n\n${s} o‘lchami bor kiyimlar:` : ''}`, kb: [...L.map(p => [btn(`${p.nom}, ${som(p.narx)}`, `p:${p.id}`)]), [btn('🔄 Qayta hisoblash', 's'), btn('👤 Admin', 'a')], HOME] };
   },
 };
@@ -72,6 +72,12 @@ async function message(m) {
   }
   const [c, arg = ''] = x.split(/\s+/), cmd = c.startsWith('/') ? c.slice(1).split('@')[0].toLowerCase() : '';
   if (cmd === 'start' && arg.startsWith('p_')) { const p = ber(d).find(p => p.id === arg.slice(2)); if (p) return send(id, V.kiyim(d, p)); }
+  if (cmd === 'start' && arg.startsWith('o_')) {   // oddiy saytda berilgan buyurtma shu chatga ulanadi
+    const [, n, k] = arg.split('_'), { v } = await update('orders', d => { const o = d.list.find(o => o.id === Number(n)); if (!o?.sayt || o.uid || !same(kod(o), k)) return false; o.uid = id; if (m.from.username) o.username = m.from.username; });
+    const o = v.list.find(o => o.id === Number(n));
+    if (o?.uid === id) return xabarBer(o, d.set);
+    await quiet('sendMessage', { chat_id: id, text: 'Bu buyurtma havolasi ishlamadi yoki boshqa chatga ulangan. Admin @' + d.set.telegram + ' ga yozing.' });
+  }
   if (cmd === 'id') return quiet('sendMessage', { chat_id: id, text: `Sizning Telegram ID: <code>${id}</code>`, parse_mode: 'HTML' });
   if (cmd === 'panel') return adminmi(d, id) ? send(id, { text: '<b>Admin panel</b>\nBuyurtmalar, kiyimlar, savollar, to‘lov kartasi va yangiliklar.', kb: [[app('⚙️ Panelni ochish', 'admin.html')], HOME] }) : quiet('sendMessage', { chat_id: id, text: 'Bu bo‘lim faqat adminlar uchun.' });
   if (cmd === 'yangiliklar') { const r = await obuna(id); return quiet('sendMessage', { chat_id: id, text: r.on ? 'Yoqildi. Yangi kiyim chiqsa, xabar beramiz.' : 'O‘chirildi. Endi yangilik kelmaydi.' }); }

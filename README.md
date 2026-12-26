@@ -15,6 +15,7 @@ Tokenni kodga, GitHub'ga yoki chatga yozmang: repo ochiq.
 
 ## Tuzilishi
 - `api/bot.js` bot javoblari, `api/order.js` buyurtma, `api/admin.js` admin panel amallari
+- `api/k.js` ulashilgan kiyim havolasi (`/k/ID`), Telegramda surati bilan chiqadi
 - `lib/seed.js` boshlang'ich mahsulotlar (keyin hammasi panelda o'zgaradi)
 - `public/` do'kon sahifasi va `admin.html`
 

@@ -13,7 +13,8 @@ const A = {
   },
   async kiyim(b) {
     const x = b.p || {}, p = { nom: t(x.nom, 60), narx: Math.trunc(Number(x.narx)), turi: x.turi, tavsif: t(x.tavsif, 400),
-      olchamlar: [...new Set((x.olchamlar || []).map(s => t(s, 20)).filter(Boolean))].slice(0, 20), ranglar: (x.ranglar || []).map(r => [t(r[0], 30), r[1]]).filter(r => r[0] && /^#[0-9a-f]{6}$/i.test(r[1])).slice(0, 8) };
+      olchamlar: [...new Set((x.olchamlar || []).map(s => t(s, 20)).filter(Boolean))].slice(0, 20), yoq: (x.yoq || []).map(s => t(s, 20)).filter(Boolean), ranglar: (x.ranglar || []).map(r => [t(r[0], 30), r[1]]).filter(r => r[0] && /^#[0-9a-f]{6}$/i.test(r[1])).slice(0, 8) };
+    { const b = p.yoq.find(s => !p.olchamlar.includes(s)); if (b) throw new Xato(`Tugagan o‘lcham «${b}» o‘lchamlar ro‘yxatida yo‘q.`); }
     if (p.nom.length < 2) throw new Xato('Nomini yozing.'); if (!(p.narx >= 1000 && p.narx <= 1e9)) throw new Xato('Narxini so‘mda to‘g‘ri yozing.');
     if (!TUR.includes(p.turi)) throw new Xato('Turini tanlang.'); if (!p.olchamlar.length) throw new Xato('Kamida bitta o‘lcham yozing.'); if (!p.ranglar.length) throw new Xato('Kamida bitta rang yozing.');
     if (b.rasm) {
@@ -28,8 +29,9 @@ const A = {
     }); await fresh(); return { id };
   },
   async yashir(b) { await update('shop', d => { const e = d.products.find(e => e.id === b.id); if (!e) throw new Xato('Topilmadi.'); if (e.yashir) delete e.yashir; else { if (d.products.filter(p => !p.yashir).length < 2) throw new Xato('Do‘konda kamida bitta kiyim qolishi kerak.'); e.yashir = true; } }); await fresh(); },
+  async tugadi(b) { await update('shop', d => { const e = d.products.find(e => e.id === b.id); if (!e) throw new Xato('Topilmadi.'); if (e.tugagan) delete e.tugagan; else e.tugagan = true; }); await fresh(); },
   async ochir(b) { await update('shop', d => { if (d.products.filter(p => !p.yashir && p.id !== b.id).length < 1) throw new Xato('Do‘konda kamida bitta kiyim qolishi kerak.'); d.products = d.products.filter(e => e.id !== b.id); }); await fresh(); },
-  async faq(b) { const L = (b.faq || []).map(q => [t(q[0], 60), t(q[1], 1500)]).filter(q => q[0] && q[1]).slice(0, 30); await update('shop', d => { d.faq = L; }); },
+  async faq(b) { const L = (b.faq || []).map(q => [t(q[0], 60), t(q[1], 1500)]).filter(q => q[0] && q[1]).slice(0, 30); await update('shop', d => { d.faq = L; }); await fresh(); },
   async sozlama(b) {
     const s = b.set || {}, karta = String(s.karta ?? '').replace(/\D/g, ''); if (karta && karta.length !== 16) throw new Xato('Do‘kon kartasi 16 raqam bo‘lishi kerak.');
     const telegram = t(s.telegram, 40).replace(/^(https?:\/\/)?(t\.me\/)?@?/, ''); if (!/^[a-z]\w{4,31}$/i.test(telegram)) throw new Xato('Admin username noto‘g‘ri.');
