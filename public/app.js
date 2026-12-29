@@ -1,6 +1,6 @@
 {
 const ITEMS=PRODUCTS.filter(p=>!p.yashir);
-for(const p of ITEMS)if(/^img\/p\d+\.webp$/.test(p.surat)){p.asl=1;p.surat+='?v=4'}   // yangilangan suratlar eski keshdan chiqmasin
+for(const p of ITEMS)if(/^img\/p\d+\.webp$/.test(p.surat)){p.asl=1;p.surat+='?v=5'}   // yangilangan suratlar eski keshdan chiqmasin
 const $=i=>document.getElementById(i), html=document.documentElement;
 const byId=Object.fromEntries(ITEMS.map(p=>[p.id,p]));
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};

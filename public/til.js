@@ -98,5 +98,12 @@ const TIL={
 "Yetkazib berish qancha turadi?":["Сколько стоит доставка?", "How much is delivery?"],
 "O‘lchamni qanday tanlayman?":["Как выбрать размер?", "How do I choose a size?"],
 "Kiyim to‘g‘ri kelmasa-chi?":["А если вещь не подойдёт?", "What if it doesn’t fit?"],
-"Karta ma’lumotim xavfsizmi?":["Безопасны ли данные карты?", "Is my card information safe?"]
+"Karta ma’lumotim xavfsizmi?":["Безопасны ли данные карты?", "Is my card information safe?"],
+"Erkaklar uchun yirik naqshli qalin to‘qima sviter. Bichimi erkin, yengi uzun.":["Мужской свитер плотной вязки с крупным узором. Свободный крой, длинный рукав.", "Men’s thick cable-knit sweater. Relaxed fit, long sleeves."],
+"Erkaklar uchun ikki qator tugmali klassik trench. Bichimi to‘g‘ri, belbog‘ini bo‘sh bog‘lasa ham bo‘ladi.":["Мужской классический двубортный тренч. Прямой крой, пояс можно завязать свободно.", "Men’s classic double-breasted trench. Straight cut, the belt can be tied loosely."],
+"Bej derbi tufli":["Бежевые дерби", "Beige derby shoes"],
+"Erkaklar uchun zamsh derbi tufli. Tagi charm, kundalik kiyimga ham, ofisga ham mos.":["Мужские замшевые дерби на кожаной подошве. Подходят и на каждый день, и в офис.", "Men’s suede derby shoes with a leather sole. Good for everyday wear and the office."],
+"Erkaklar uchun beli baland, ikki taxlamali keng shim. Matosi og‘ir tushadi, g‘ijimlanmaydi.":["Мужские широкие брюки с высокой посадкой и двумя складками. Ткань тяжёлая, не мнётся.", "Men’s high-waisted wide trousers with two pleats. Heavy fabric that doesn’t crease."],
+"Erkaklar shimi: belida ikki taxlama, pochasi to‘pig‘igacha torayib boradi.":["Мужские брюки: две складки на поясе, сужаются к щиколотке.", "Men’s trousers: two pleats at the waist, tapering to the ankle."],
+"Keng va mayin erkaklar sharfi, cheti popukli. Palto va sviter bilan yaxshi turadi.":["Широкий мягкий мужской шарф с бахромой. Хорошо смотрится с пальто и свитером.", "Wide, soft men’s scarf with fringed ends. Goes well with a coat or sweater."]
 };
