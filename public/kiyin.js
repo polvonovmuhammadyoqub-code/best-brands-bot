@@ -1,6 +1,6 @@
 /* Kiyinish xonasi: 3D maneken. Kiyim tanlansa maneken kiyib ko'rsatadi, barmoq bilan 360° aylanadi.
    Kiyim shakli mahsulot turidan va nomidan olinadi, rangi mahsulot rangidan. Admin yangi kiyim qo'shsa, u ham ko'rinadi. */
-import {TANA,prof,QOL,OYOQ,odam} from './odam.js?v=1';
+import {TANA,prof,QOL,OYOQ,odam} from './odam.js?v=2';
 const BB=window.BB, $=i=>document.getElementById(i);
 if(BB&&$('kiyin'))kiyin();
 
@@ -154,16 +154,16 @@ const oldi=(y,x,d)=>{const [rx,rz]=prof(y);return Math.sqrt(Math.max(0,1-(x/(rx+
 
 /* ---------- maneken: odam tanasi (alohida oqimda hisoblanadi) ---------- */
 const turn=new THREE.Group();S.add(turn);
-const teri=new THREE.MeshPhysicalMaterial({color:0xd3a585,roughness:.5,sheen:.7,sheenColor:new THREE.Color(0xffd2bb),sheenRoughness:.45,clearcoat:.06,clearcoatRoughness:.6,envMapIntensity:.55});
+const teri=new THREE.MeshPhysicalMaterial({color:0xe7dccb,roughness:.42,sheen:.35,sheenColor:new THREE.Color(0xffffff),sheenRoughness:.5,clearcoat:.15,clearcoatRoughness:.5,envMapIntensity:.7});   // oddiy maneken rangi
 const sochM=new THREE.MeshPhysicalMaterial({color:0x24170f,roughness:.72,sheen:1,sheenColor:new THREE.Color(0x7a5538),sheenRoughness:.35,envMapIntensity:.5});
 const body=new THREE.Group();turn.add(body);const qism={'tovon-1':[],tovon1:[]};
 const geo=d=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(d.pos,3));g.setIndex(new THREE.BufferAttribute(d.ind,1));g.computeVertexNormals();return g};
-function tanaQoy(o){ich.add(new THREE.Mesh(geo(o.ich),ichM));body.add(new THREE.Mesh(geo(o.tana),teri),new THREE.Mesh(geo(o.bosh),teri),new THREE.Mesh(geo(o.soch),sochM));
+function tanaQoy(o){ich.add(new THREE.Mesh(geo(o.ich),ichM));body.add(new THREE.Mesh(geo(o.tana),teri),new THREE.Mesh(geo(o.bosh),teri));
   for(const q of o.qol)body.add(new THREE.Mesh(geo(q),teri));
   o.tovon.forEach((t,i)=>{const m=new THREE.Mesh(geo(t),teri);body.add(m);qism['tovon'+(i?1:-1)]=[m]});
   korinish();$('kLoad').hidden=true;stage.classList.add('ready');wake()}
 {const sifat=innerWidth<700?.85:1;let ok=false;const ozi=()=>{if(!ok){ok=true;setTimeout(()=>tanaQoy(odam(sifat)),30)}};
-  try{const w=new Worker(new URL('./odam-ishchi.js?v=1',import.meta.url),{type:'module'});w.onmessage=e=>{if(!ok){ok=true;tanaQoy(e.data)}w.terminate()};w.onerror=ozi;w.postMessage({sifat});setTimeout(ozi,9000)}catch{ozi()}}
+  try{const w=new Worker(new URL('./odam-ishchi.js?v=2',import.meta.url),{type:'module'});w.onmessage=e=>{if(!ok){ok=true;tanaQoy(e.data)}w.terminate()};w.onerror=ozi;w.postMessage({sifat});setTimeout(ozi,9000)}catch{ozi()}}
 /* shim tanlanmasa: oddiy ichki shortik */
 const ichM=mat('cotton','#3b3e42');
 const ich=new THREE.Group();turn.add(ich);

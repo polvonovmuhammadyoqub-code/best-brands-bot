@@ -79,22 +79,13 @@ export function odam(sifat=1){
   /* bosh va yuz */
   const B=[0,1.752,-.004];
   const HS=1.06,bosh=(X,Y,Z)=>bosh0(X/HS,1.66+(Y-1.66)/HS,Z/HS)*HS,soch=(X,Y,Z)=>soch0(X/HS,1.66+(Y-1.66)/HS,Z/HS)*HS;
+  /* bosh: yuzsiz oddiy maneken boshi (ko'z, lab, quloq, soch yo'q), faqat yumshoq burun va iyak chizig'i */
   const bosh0=(x,y,z)=>{let d=ell(x,y,z,B,[.079,.099,.097]);
-    d=smin(d,ell(x,y,z,[0,1.69,.028],[.069,.057,.068]),.03);                    // jag'
-    d=smin(d,sph(x,y,z,[0,1.658,.072],.022),.02);                               // iyak
-    d=smin(d,ell(x,y,z,[0,1.768,.07],[.058,.014,.026]),.02);                    // qosh suyagi
-    for(const s of [-1,1]){d=smin(d,ell(x,y,z,[.041*s,1.722,.064],[.026,.022,.023]),.02);     // yonoq
-      d=smin(d,ell(x,y,z,[.08*s,1.737,.002],[.011,.03,.019]),.008);                         // quloq
-      d=smax(d,-sph(x,y,z,[.031*s,1.748,.094],.0145),.01);                                 // ko'z o'yig'i
-      d=smin(d,sph(x,y,z,[.031*s,1.747,.0795],.0112),.003);                                // ko'z
-      d=smin(d,ell(x,y,z,[.031*s,1.7535,.0835],[.0155,.0055,.0115]),.004);                   // qovoq
-      d=smin(d,sph(x,y,z,[.012*s,1.715,.096],.0088),.008)}                                 // burun qanoti
-    d=smin(d,cone(x,y,z,[0,1.758,.088],[0,1.717,.106],.0085,.0125),.012);       // burun
-    d=smin(d,ell(x,y,z,[0,1.684,.091],[.021,.0068,.01]),.006);                  // ustki lab
-    d=smin(d,ell(x,y,z,[0,1.6725,.089],[.018,.0078,.0105]),.006);               // pastki lab
-    d=smax(d,-ell(x,y,z,[0,1.6785,.1],[.019,.0014,.008]),.003);                 // og'iz chizig'i
+    d=smin(d,ell(x,y,z,[0,1.69,.028],[.067,.057,.068]),.035);                    // jag'
+    d=smin(d,sph(x,y,z,[0,1.658,.07],.022),.025);                               // iyak
+    d=smin(d,ell(x,y,z,[0,1.766,.068],[.056,.016,.026]),.03);                   // peshona
+    d=smin(d,cone(x,y,z,[0,1.752,.088],[0,1.722,.1],.008,.011),.02);            // yumshoq burun
     d=smin(d,cone(x,y,z,[0,1.49,-.004],[0,1.68,.012],.0635,.0535),.03);         // bo'yin (tanadagidan sal ingichka: chok ko'rinmasin)
-    d=smin(d,sph(x,y,z,[0,1.6,.045],.009),.012);                                // kekirdak
     return Math.max(d,1.565-y)};
   /* soch: boshning ustki qismi, peshona va ensadan qirqilgan */
   const soch0=(x,y,z)=>{let d=ell(x,y,z,[B[0],B[1]+.012,B[2]-.004],[.087,.106,.105]);d=smin(d,ell(x,y,z,[0,1.83,.035],[.06,.03,.055]),.03);
@@ -118,7 +109,6 @@ export function odam(sifat=1){
     ich:G(ich,[-.3,.74,-.17],[.3,1.06,.17],.0085),
     tana:G(tana,[-.32,.06,-.17],[.32,1.6,.18],.0085),
     bosh:G(bosh,[-.108,1.5,-.13],[.108,1.885,.14],.0033),
-    soch:G(soch,[-.108,1.62,-.13],[.108,1.9,.13],.0033),
     qol:[-1,1].map(s=>G(qol(s),[s>0?.225:-.31,.72,-.02],[s>0?.31:-.225,.94,.1],.0026)),
     tovon:[-1,1].map(s=>G(tovon(s),[s>0?.045:-.155,-.005,-.08],[s>0?.155:-.045,.13,.19],.0036))}
 }
