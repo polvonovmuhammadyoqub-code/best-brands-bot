@@ -12,7 +12,7 @@
 <link rel="preload" as="image" href="img/s/00.webp" fetchpriority="high"><link rel="preload" as="image" href="img/s/q0.webp">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="script" href="config.js"><link rel="preload" as="script" href="products.js"><link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Cormorant:wght@500;600&family=Manrope:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
 
 </head>
@@ -60,8 +60,7 @@
     <canvas id="kCv" tabindex="0" role="img" aria-label="Maneken"></canvas>
     <p class="kload" id="kLoad" role="status">Maneken yuklanmoqda…</p><div class="kflat" id="kFlat"></div>
     <p class="khint" id="kHint" aria-hidden="true"><span>‹</span> Aylantirish uchun suring <span>›</span></p>
-    <div class="kbar"><div class="kviews" id="kViews" role="group" aria-label="Ko‘rinish"><button data-v="0">Old</button><button data-v="0.5">Yon</button><button data-v="1">Orqa</button></div>
-    <button class="k360" id="k360" aria-pressed="true" aria-label="360° aylanish">360°</button></div>
+    <div class="kbar"><div class="kviews" id="kViews" role="group" aria-label="Ko‘rinish"><button data-v="0">Old</button><button data-v="0.5">Yon</button><button data-v="1">Orqa</button></div></div>
   </div>
   <div class="kpan">
     <div id="kLooksW"><h3>Tayyor obrazlar</h3><div class="klooks" id="kLooks"></div></div>
@@ -97,6 +96,13 @@
 </footer>
 
 <button id="mini" hidden></button>
+<nav id="tab" aria-label="Asosiy menyu">
+  <button data-tab="bosh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.8l8.5 6.7V20a1 1 0 0 1-1 1h-5v-6.2h-5V21h-5a1 1 0 0 1-1-1z"/></svg><span>Bosh sahifa</span></button>
+  <button data-tab="kat"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg><span>Katalog</span></button>
+  <button data-tab="fav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg><span>Sevimlilar</span><b id="tabFav" hidden></b></button>
+  <button data-tab="savat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9zM8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"/></svg><span>Savatcha</span><b id="tabCart" hidden></b></button>
+</nav>
+
 
 <dialog id="pd" aria-labelledby="pName"><button class="x" data-close aria-label="Yopish"></button><div class="pwrap">
   <img id="pImg" alt=""><div class="pinfo">
@@ -135,5 +141,5 @@
 <div id="toast" role="status"></div>
 <script>/* faqat Telegram ichida kerak: oddiy brauzerda saytni kuttirmasin */
 let tgIn=/tgWebApp/.test(location.hash);try{tgIn=tgIn||!!sessionStorage.__telegram__initParams}catch{}
-if(tgIn)document.write('<script src="https://telegram.org/js/telegram-web-app.js"><\/script>')</script><script src="config.js"></script><script src="products.js"></script><script src="til.js?v=2"></script><script src="kiyin-til.js?v=1"></script><script src="app.js?v=7"></script><script type="module" src="kiyin.js?v=1"></script>
+if(tgIn)document.write('<script src="https://telegram.org/js/telegram-web-app.js"><\/script>')</script><script src="config.js"></script><script src="products.js"></script><script src="til.js?v=2"></script><script src="kiyin-til.js?v=2"></script><script src="app.js?v=8"></script><script type="module" src="kiyin.js?v=3"></script>
 </body></html>

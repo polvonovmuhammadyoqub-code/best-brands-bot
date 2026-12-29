@@ -1,5 +1,6 @@
 /* Kiyinish xonasi: 3D maneken. Kiyim tanlansa maneken kiyib ko'rsatadi, barmoq bilan 360° aylanadi.
    Kiyim shakli mahsulot turidan va nomidan olinadi, rangi mahsulot rangidan. Admin yangi kiyim qo'shsa, u ham ko'rinadi. */
+import {TANA,prof,QOL,OYOQ,odam} from './odam.js?v=1';
 const BB=window.BB, $=i=>document.getElementById(i);
 if(BB&&$('kiyin'))kiyin();
 
@@ -139,35 +140,33 @@ const mesh=(g,m,p)=>{const o=new THREE.Mesh(g,m);if(p)o.position.set(...p);retur
 const ball=(r,m,p,sc=[1,1,1])=>{const o=mesh(new THREE.SphereGeometry(r,28,20),m,p);o.scale.set(...sc);return o};
 
 /* tana o'lchamlari (metr): oyoq tagi y=0 */
-const TANA=[[.86,.12,.095],[.9,.158,.112],[.95,.17,.117],[1.0,.172,.118],[1.06,.157,.112],[1.13,.153,.11],[1.21,.161,.116],[1.29,.178,.126],[1.36,.188,.13],[1.41,.191,.124],[1.45,.176,.108],[1.485,.135,.09],[1.515,.08,.07],[1.54,.058,.058]];
-const prof=y=>{for(let i=1;i<TANA.length;i++)if(y<=TANA[i][0]){const a=TANA[i-1],b=TANA[i],k=clamp01((y-a[0])/(b[0]-a[0]));return [lerp(a[1],b[1],k),lerp(a[2],b[2],k)]}return TANA.at(-1).slice(1)};
 const clamp01=v=>Math.max(0,Math.min(1,v));
 const torso=(ys,d,ext=()=>0,hip=0)=>ys.map(y=>{const [rx,rz]=prof(hip?Math.max(y,.95):y),e=ext(y);return {c:[0,y,0],rx:rx+d+e,rz:rz+d+e*.75}});
-const QOL=s=>({S:[.198*s,1.428,0],E:[.243*s,1.158,-.012],W:[.263*s,.918,.028],H:[.268*s,.8,.042]});
 const qol=(s,d,to=1,fl=0)=>{const {S,E,W}=QOL(s),r=[];const pts=[[S,.054],[L3(S,E,.5),.047],[E,.04],[L3(E,W,.5),.036],[W,.029],[L3(W,QOL(s).H,.4),.031]];
   const tot=Math.min(5,4*to);for(let i=0;i<=Math.ceil(tot*2);i++){const u=Math.min(tot,i/2),k=Math.floor(u),f=u-k,a=pts[Math.min(5,k)],b=pts[Math.min(5,k+1)];
     const rr=lerp(a[1],b[1],f)+d+fl*(u/tot);r.push({c:L3(a[0],b[0],f),rx:rr,rz:rr,s:[0,0,1]})}
   if(!d)r.unshift({c:[.168*s,1.432,0],rx:.044,rz:.044,s:[0,0,1]});else{r[0].c=[r[0].c[0]-.006*s,r[0].c[1]-.012,0];r[0].rx=r[0].rz=.05+d*.8}return r};
-const OYOQ=s=>[[.95,.088*s,0,.088],[.86,.089*s,.003,.082],[.74,.09*s,.006,.072],[.6,.091*s,.01,.062],[.52,.092*s,.012,.055],[.44,.093*s,.008,.057],[.36,.094*s,.002,.057],[.25,.095*s,-.004,.047],[.15,.096*s,-.004,.039],[.09,.096*s,-.002,.036]];
 const oyoq=(s,d,y1=.09,wide=0)=>{const L=OYOQ(s).filter(r=>r[0]>=y1-1e-6);const last=OYOQ(s).find(r=>r[0]<y1);
   if(L.at(-1)[0]>y1+1e-6){const a=L.at(-1);if(!last)L.push([y1,a[1],a[2],a[3]]);else{const k=(a[0]-y1)/(a[0]-last[0]);L.push([y1,lerp(a[1],last[1],k),lerp(a[2],last[2],k),lerp(a[3],last[3],k)])}}
   return L.map(([y,x,z,r])=>{const w=wide?Math.max(r+d,.068+(.95-y)*wide):r+d;return {c:[x+(w-r-d)*.25*Math.sign(s),y,z],rx:w,rz:w*.96}})};
 const TOVON=s=>[[-.05,.026,.028,.034],[-.025,.034,.038,.042],[.025,.038,.034,.037],[.085,.04,.025,.027],[.135,.036,.018,.02],[.17,.022,.011,.014]].map(([z,rx,rz,cy])=>({c:[.1*s,cy,z],rx,rz}));
 const oldi=(y,x,d)=>{const [rx,rz]=prof(y);return Math.sqrt(Math.max(0,1-(x/(rx+d))**2))*(rz+d)};
 
-/* ---------- maneken ---------- */
+/* ---------- maneken: odam tanasi (alohida oqimda hisoblanadi) ---------- */
 const turn=new THREE.Group();S.add(turn);
-const mm=new THREE.MeshPhysicalMaterial({color:0xece3d3,roughness:.32,clearcoat:.6,clearcoatRoughness:.25,sheen:.3,sheenColor:new THREE.Color(0xffffff),envMapIntensity:.9});
-const body=new THREE.Group();turn.add(body);
-body.add(mesh(sweep(torso(TANA.map(r=>r[0]),0),{cap0:true}),mm));
-body.add(mesh(sweep([{c:[0,1.5,.002],rx:.056,rz:.056},{c:[0,1.58,.006],rx:.05,rz:.05},{c:[0,1.65,.012],rx:.048,rz:.048}]),mm));
-const bosh=ball(1,mm,[0,1.74,.014],[.086,.113,.099]);bosh.rotation.x=.12;body.add(bosh);
-const qism={};
-for(const s of [-1,1]){const q=QOL(s);body.add(ball(.053,mm,[.19*s,1.42,0]));
-  body.add(mesh(sweep(qol(s,0),{cap1:true}),mm));
-  const k=mesh(sweep([{c:q.W,rx:.031,rz:.02,s:[0,0,1]},{c:L3(q.W,q.H,.55),rx:.033,rz:.018,s:[0,0,1]},{c:q.H,rx:.02,rz:.012,s:[0,0,1]}],{cap0:true,cap1:true}),mm);body.add(k);
-  body.add(mesh(sweep(oyoq(s,0)),mm));body.add(ball(.07,mm,[.088*s,.92,0],[1.12,1,1]));
-  const t1=ball(.037,mm,[.096*s,.085,-.002]),t2=mesh(sweep(TOVON(s),{cap0:true,cap1:true}),mm);body.add(t1,t2);qism['tovon'+s]=[t1,t2]}
+const teri=new THREE.MeshPhysicalMaterial({color:0xd3a585,roughness:.5,sheen:.7,sheenColor:new THREE.Color(0xffd2bb),sheenRoughness:.45,clearcoat:.06,clearcoatRoughness:.6,envMapIntensity:.55});
+const sochM=new THREE.MeshPhysicalMaterial({color:0x24170f,roughness:.72,sheen:1,sheenColor:new THREE.Color(0x7a5538),sheenRoughness:.35,envMapIntensity:.5});
+const body=new THREE.Group();turn.add(body);const qism={'tovon-1':[],tovon1:[]};
+const geo=d=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(d.pos,3));g.setIndex(new THREE.BufferAttribute(d.ind,1));g.computeVertexNormals();return g};
+function tanaQoy(o){ich.add(new THREE.Mesh(geo(o.ich),ichM));body.add(new THREE.Mesh(geo(o.tana),teri),new THREE.Mesh(geo(o.bosh),teri),new THREE.Mesh(geo(o.soch),sochM));
+  for(const q of o.qol)body.add(new THREE.Mesh(geo(q),teri));
+  o.tovon.forEach((t,i)=>{const m=new THREE.Mesh(geo(t),teri);body.add(m);qism['tovon'+(i?1:-1)]=[m]});
+  korinish();$('kLoad').hidden=true;stage.classList.add('ready');wake()}
+{const sifat=innerWidth<700?.85:1;let ok=false;const ozi=()=>{if(!ok){ok=true;setTimeout(()=>tanaQoy(odam(sifat)),30)}};
+  try{const w=new Worker(new URL('./odam-ishchi.js?v=1',import.meta.url),{type:'module'});w.onmessage=e=>{if(!ok){ok=true;tanaQoy(e.data)}w.terminate()};w.onerror=ozi;w.postMessage({sifat});setTimeout(ozi,9000)}catch{ozi()}}
+/* shim tanlanmasa: oddiy ichki shortik */
+const ichM=mat('cotton','#3b3e42');
+const ich=new THREE.Group();turn.add(ich);
 /* aylanadigan taglik va soya */
 const tag=mesh(new THREE.CylinderGeometry(.43,.45,.04,72),new THREE.MeshPhysicalMaterial({color:0x2a2412,roughness:.45,clearcoat:.5,clearcoatRoughness:.3}),[0,-.02,0]);turn.add(tag);
 const halqa=mesh(new THREE.TorusGeometry(.432,.004,8,96),new THREE.MeshStandardMaterial({color:0xd0a550,metalness:.9,roughness:.3}),[0,0,0]);halqa.rotation.x=Math.PI/2;turn.add(halqa);
@@ -183,8 +182,8 @@ const oraliq=(a,b,n)=>Array.from({length:n},(_,i)=>lerp(a,b,i/(n-1)));
 function yasa(id,hex){const u=U[id],g=new THREE.Group(),k=u.k,m=mat(u.mat,hex),q=mat(u.mat,shade(hex,.8));
   if(u.slot==='ichki'){const d={tee:.009,polo:.011,sweat:.016,knit:.022,turtle:.012}[k],hem={tee:.99,polo:.99,sweat:.955,knit:.95,turtle:.97}[k];g.userData.d=d;
     g.add(mesh(sweep(torso([hem,...TANA.map(r=>r[0]).filter(y=>y>hem&&y<1.52),1.52],d)),m));
-    if(k==='turtle')g.add(mesh(sweep([{c:[0,1.49,.004],rx:.08,rz:.075},{c:[0,1.53,.004],rx:.066,rz:.066},{c:[0,1.6,.008],rx:.062,rz:.062},{c:[0,1.635,.01],rx:.063,rz:.063},{c:[0,1.645,.01],rx:.054,rz:.054}]),m));
-    else g.add(mesh(sweep([{c:[0,1.505,.004],rx:.088+d,rz:.076+d},{c:[0,1.525,.004],rx:.072,rz:.068},{c:[0,1.535,.004],rx:.062,rz:.062}]),k==='tee'?m:q));
+    if(k==='turtle')g.add(mesh(sweep([{c:[0,1.49,.002],rx:.084,rz:.078},{c:[0,1.53,.002],rx:.074,rz:.072},{c:[0,1.6,.006],rx:.069,rz:.068},{c:[0,1.632,.008],rx:.068,rz:.067},{c:[0,1.642,.008],rx:.06,rz:.06}]),m));
+    else g.add(mesh(sweep([{c:[0,1.505,.004],rx:.088+d,rz:.076+d},{c:[0,1.522,.002],rx:.076,rz:.072},{c:[0,1.532,.002],rx:.069,rz:.068}]),k==='tee'?m:q));
     if(k==='polo'){g.add(yoqa(q,1.53,.071,.013,.4));chiziq(g,q,[0,1.53,oldi(1.53,0,d)-.01],[0,1.36,oldi(1.36,0,d)+.002],.006);for(const y of [1.48,1.42])tugma(g,q,y,0,d+.004,.006)}
     if(k==='sweat'||k==='knit')g.add(mesh(sweep(torso([hem-.005,hem+.04],d+.005)),q));
     const long=k==='sweat'||k==='knit'||k==='turtle';
@@ -211,8 +210,8 @@ function yasa(id,hex){const u=U[id],g=new THREE.Group(),k=u.k,m=mat(u.mat,hex),q
       if(k==='coat')for(const y of [1.17,1.06,.95])tugma(g,bm,y,0,d,.011);
       if(k==='trench'){for(const y of [1.2,1.12])for(const x of [-.06,.06])tugma(g,bm,y,x,d,.009);
         g.add(mesh(sweep(torso([1.045,1.085],d+.009)),q));const bk=mesh(new THREE.BoxGeometry(.05,.045,.012),q,[0,1.065,oldi(1.065,0,d+.009)+.004]);g.add(bk)}}}
-  if(u.slot==='shim'){const d=k==='jeans'?.014:.016,y1=k==='wide'?.035:k==='jeans'?.07:.055;
-    g.add(mesh(sweep(torso([.83,.88,.93,1.0,1.06],d),{cap0:true}),m));g.add(mesh(sweep(torso([1.045,1.075],d+.005)),q));
+  if(u.slot==='shim'){const d=k==='jeans'?.018:.02,y1=k==='wide'?.035:k==='jeans'?.07:.055;
+    g.add(mesh(sweep(torso([.83,.88,.93,1.0,1.06],d+.008),{cap0:true}),m));g.add(mesh(sweep(torso([1.045,1.075],d+.005)),q));
     for(const s of [-1,1])g.add(mesh(sweep(oyoq(s,d,y1,k==='wide'?.03:0),{tile:k==='jeans'?.05:.07}),m));
     if(k==='jeans'){const st=new THREE.MeshStandardMaterial({color:0xc9883a,roughness:.6});for(const s of [-1,1])chiziq(g,st,[.06*s,1.03,oldi(1.03,.06*s,d)+.002],[.13*s,.96,oldi(.96,.13*s,d)+.002],.0022)}
   }
@@ -229,9 +228,9 @@ function yasa(id,hex){const u=U[id],g=new THREE.Group(),k=u.k,m=mat(u.mat,hex),q
     if(k==='scarf'){g.add(yoqa(m,1.51,.074,.032,.18));const ud=(KIY.ustki||KIY.ichki)?.g.userData.d??0;for(const [x0,x1,y1] of [[-.045,-.06,1.17],[.035,.05,1.23]])g.add(mesh(sweep(oraliq(1.49,y1,7).map((y,i,A)=>{const x=lerp(x0,x1,i/(A.length-1));return {c:[x,y,oldi(y,x,ud)+.012],rx:.036,rz:.008,s:[1,0,0]}}),{cap1:true}),m))}
     if(k==='belt'){g.add(mesh(sweep(torso([1.046,1.076],.024)),m));g.add(mesh(new THREE.BoxGeometry(.055,.04,.008),new THREE.MeshStandardMaterial({color:0xc9a35a,metalness:.9,roughness:.25}),[0,1.061,oldi(1.061,0,.024)+.005]))}
     if(k==='glasses'){const lm=new THREE.MeshPhysicalMaterial({color:0x140c06,roughness:.05,metalness:.2,transmission:0,clearcoat:1,transparent:true,opacity:.88});
-      for(const s of [-1,1]){const l=mesh(new THREE.CylinderGeometry(.027,.027,.004,32),lm,[.037*s,1.748,.121]);l.rotation.x=Math.PI/2;l.scale.set(1.15,1,.9);g.add(l);
-        const f=mesh(new THREE.TorusGeometry(.029,.0035,8,32),m,[.037*s,1.748,.122]);f.scale.set(1.15,.9,1);g.add(f);chiziq(g,m,[.068*s,1.752,.112],[.086*s,1.75,0],.0025)}
-      chiziq(g,m,[-.008,1.752,.125],[.008,1.752,.125],.0028)}
+      for(const s of [-1,1]){const l=mesh(new THREE.CylinderGeometry(.025,.025,.004,32),lm,[.034*s,1.754,.116]);l.rotation.x=Math.PI/2;l.scale.set(1.15,1,.9);g.add(l);
+        const f=mesh(new THREE.TorusGeometry(.027,.0032,8,32),m,[.034*s,1.754,.117]);f.scale.set(1.15,.9,1);g.add(f);chiziq(g,m,[.064*s,1.758,.106],[.09*s,1.757,.0],.0025)}
+      chiziq(g,m,[-.008,1.758,.12],[.008,1.758,.12],.0028)}
     if(k==='bag'){const {H}=QOL(1);const b=mesh(new THREE.BoxGeometry(.07,.2,.26),m,[H[0]+.02,.6,H[2]]);g.add(b);
       const h=mesh(new THREE.TorusGeometry(.085,.006,8,32,Math.PI),q,[H[0]+.02,.7,H[2]]);h.rotation.y=Math.PI/2;g.add(h)}}
   return g}
@@ -242,15 +241,16 @@ function kiyintir(lk,rangi){const xohish={};for(const s of ['ichki','ustki','shi
   const kim=s=>xohish[s]?xohish[s]+rangi(xohish[s])[1]:'',del=s=>{turn.remove(KIY[s].g);KIY[s].g.traverse(o=>o.geometry?.dispose());delete KIY[s]};
   for(const s of Object.keys(KIY))if(KIY[s].kim!==kim(s)||s==='a:scarf'&&KIY[s].ost!==kim('ustki')+kim('ichki'))del(s);
   for(const s of Object.keys(xohish))if(!KIY[s]){const id=xohish[s],g=yasa(id,rangi(id)[1]);turn.add(g);KIY[s]={kim:kim(s),ost:kim('ustki')+kim('ichki'),g,t0:performance.now()}}
-  const uzun=lk.ustki&&['coat','trench','blazer'].includes(U[lk.ustki].k);
-  for(const s of [-1,1])for(const o of qism['tovon'+s])o.visible=!KIY.poyabzal;
-  if(KIY['a:belt'])KIY['a:belt'].g.visible=!uzun;
-  if(KIY.ichki)KIY.ichki.g.traverse(o=>{if(o.userData.yeng)o.visible=!KIY.ustki});
+  korinish();
   matn();wake()}
 
+function korinish(){const lk=look,uzun=lk.ustki&&['coat','trench','blazer'].includes(U[lk.ustki].k);
+  for(const s of [-1,1])for(const o of qism['tovon'+s])o.visible=!KIY.poyabzal;
+  if(KIY['a:belt'])KIY['a:belt'].g.visible=!uzun;ich.visible=!KIY.shim;
+  if(KIY.ichki)KIY.ichki.g.traverse(o=>{if(o.userData.yeng)o.visible=!KIY.ustki})}
+
 /* ---------- aylantirish ---------- */
-let rot=calm?0:-.5,vel=0,auto=!calm,drag=null,goal=null,vis=false,raf=0,last=0;
-const btn=$('k360');btn.setAttribute('aria-pressed',auto);btn.onclick=()=>{auto=!auto;goal=null;btn.setAttribute('aria-pressed',auto);wake()};
+let rot=-.32,vel=0,auto=false,drag=null,goal=null,vis=false,raf=0,last=0;const btn={setAttribute(){}};
 function burilish(a){auto=false;btn.setAttribute('aria-pressed','false');const tw=Math.PI*2,base=Math.round(rot/tw)*tw;let g=base+a*Math.PI;if(g-rot>Math.PI)g-=tw;if(rot-g>Math.PI)g+=tw;goal=g;wake()}
 $('kViews').onclick=e=>{const b=e.target.closest('[data-v]');if(b)burilish(+b.dataset.v)};
 cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,r:rot,id:e.pointerId,lock:null,lx:e.clientX,lt:performance.now()};vel=0});
@@ -270,7 +270,6 @@ function tick(n){raf=0;const dt=Math.min(50,n-(last||n))/16.7;last=n;let more=fa
 function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;
   const f=Math.tan(cam.fov*Math.PI/360),dh=1.02/f,dw=.58/(f*cam.aspect),d=Math.max(dh,dw);cam.position.set(0,1.02,d);cam.lookAt(0,.9,0);cam.updateProjectionMatrix();wake()}
 new ResizeObserver(size).observe(stage);size();
-function matn(){$('kLoad').hidden=true;cv.setAttribute('aria-label',t('Maneken: {}',tanlangan().map(id=>t(byId[id].nom)).join(', ')||t('Hali hech narsa kiyilmagan')))}
-stage.classList.add('ready');
+function matn(){cv.setAttribute('aria-label',t('Maneken: {}',tanlangan().map(id=>t(byId[id].nom)).join(', ')||t('Hali hech narsa kiyilmagan')))}
 return {kiyintir,burilish,matn}}
 }

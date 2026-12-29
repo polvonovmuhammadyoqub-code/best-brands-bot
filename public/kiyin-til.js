@@ -1,6 +1,6 @@
 /* Kiyinish xonasi tarjimalari: [ruscha, inglizcha] */
 Object.assign(TIL,{
-'Kiyinish':['Примерочная','Fitting'],'Kiyinish xonasi':['Примерочная','Fitting room'],
+'Kiyinish':['Примерочная','Fitting'],'Bosh sahifa':['Главная','Home'],'Sevimlilar':['Избранное','Favourites'],'Savatcha':['Корзина','Cart'],'Asosiy menyu':['Главное меню','Main menu'],'Kiyinish xonasi':['Примерочная','Fitting room'],
 'Kiyimni tanlang, maneken darhol kiyib ko‘rsatadi. Barmoq bilan surib, 360° aylantiring.':['Выберите вещь, и манекен сразу её наденет. Проведите пальцем, чтобы повернуть на 360°.','Pick an item and the mannequin puts it on. Swipe to turn it 360°.'],
 'Maneken yuklanmoqda…':['Загружаем манекен…','Loading the mannequin…'],'Maneken':['Манекен','Mannequin'],'Maneken: {}':['Манекен: {}','Mannequin: {}'],
 'Aylantirish uchun suring':['Проведите, чтобы повернуть','Swipe to turn'],'Ko‘rinish':['Ракурс','View'],'Old':['Спереди','Front'],'Yon':['Сбоку','Side'],'Orqa':['Сзади','Back'],'360° aylanish':['Вращение 360°','360° spin'],

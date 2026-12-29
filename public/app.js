@@ -30,7 +30,7 @@ function add(id,size,color,n=1){
 }
 function drawCart(){
   save('bb-cart',cart);const n=count();
-  $('cartN').textContent=n;$('cartBtn').setAttribute('aria-label',t('Savatni ochish, {} ta mahsulot',n));
+  $('cartN').textContent=n;$('tabCart').textContent=n;$('tabCart').hidden=!n;$('cartBtn').setAttribute('aria-label',t('Savatni ochish, {} ta mahsulot',n));
   $('mini').textContent=t('Savat: {} ta, {}',n,som(total()));
   $('lines').innerHTML=cart.map((l,i)=>{const p=byId[l.id];return `<div class="ln"><img src="${p.surat}" alt=""><div><h3>${esc(t(p.nom))}</h3><p>${esc(t(l.size))}, ${esc(t(l.color))}</p><p>${som(p.narx*l.n)}</p><div class="row"><div class="qty"><button data-q="-1" data-i="${i}" aria-label="${t('Kamaytirish')}">−</button><output>${l.n}</output><button data-q="1" data-i="${i}" aria-label="${t('Ko‘paytirish')}">+</button></div><button class="link" data-del="${i}">${t('O‘chirish')}</button></div></div></div>`}).join('')||(oxirgi?`<div class="tayyor"><h3>${t('Buyurtma №{} qabul qilindi.',+oxirgi.id)}</h3><p>${t(TG?'Hozircha pul o‘tkazmang. Admin mahsulot borligini tasdiqlagach, to‘lov ma’lumoti bot chatiga keladi.':'Hozircha pul o‘tkazmang. Sotuvchi mahsulot borligini tekshirib, telefon yoki Telegram orqali bog‘lanadi.')}</p>${oxirgi.bot&&!TG?`<a class="btn dark" target="_blank" rel="noopener" href="${esc(oxirgi.bot)}">${t('Holatini Telegram botda kuzatish')}</a><p class="hint">${t('Botda «Start»ni bosing: tasdiq, to‘lov ma’lumoti va yetkazish xabari shu yerga keladi.')}</p>`:''}</div>`:`<p class="empty">${t('Savat hozircha bo‘sh. Katalogdan kiyim tanlang.')}</p>`);
   const s=`<span>${t('Jami')}</span><b>${som(total())}</b>`;$('cSum').innerHTML=s;$('fSum').innerHTML=s;$('cSum').hidden=!n;
@@ -106,7 +106,7 @@ function star(id){const o=fav.includes(id);fav=o?fav.filter(i=>i!==id):[id,...fa
   drawChips();if(tur==='fav')drawGrid();else{const b=document.querySelector(`.card[data-id="${CSS.escape(id)}"] .star`);if(b){drawStar(b,id);b.classList.toggle('pop',!o)}}
   toast(t(o?'Yoqtirganlardan olindi':'Yoqtirganlarga qo‘shildi'))}
 $('pStar').innerHTML=YULDUZ;$('pStar').onclick=()=>{star(cur.id);drawStar($('pStar'),cur.id)};
-function drawChips(){const c=$('chips'),x=c.scrollLeft;c.innerHTML=[['',TUR['']],['fav','Yoqtirganlar'],...Object.entries(TUR).filter(([k])=>k&&ITEMS.some(p=>p.turi===k))].map(([k,v])=>`<button data-t="${k}" aria-pressed="${k===tur}">${k==='fav'?YULDUZ:''}${t(v)}${k==='fav'&&fav.length?` <b>${fav.length}</b>`:''}</button>`).join('');c.scrollLeft=x}
+function drawChips(){$('tabFav').textContent=fav.length;$('tabFav').hidden=!fav.length;const c=$('chips'),x=c.scrollLeft;c.innerHTML=[['',TUR['']],['fav','Yoqtirganlar'],...Object.entries(TUR).filter(([k])=>k&&ITEMS.some(p=>p.turi===k))].map(([k,v])=>`<button data-t="${k}" aria-pressed="${k===tur}">${k==='fav'?YULDUZ:''}${t(v)}${k==='fav'&&fav.length?` <b>${fav.length}</b>`:''}</button>`).join('');c.scrollLeft=x}
 drawChips();
 const norm=s=>s.toLowerCase().replace(/[‘’'`ʻʼ]/g,'');
 function drawGrid(){
@@ -222,6 +222,7 @@ function tick(){raf=0;const t=scrollY,far=Math.abs(t-y)>vh*2.5;y=calm||far?t:y+(
 function draw(){
   document.getElementById('top').classList.toggle('day',scrollY>kTop-50);
   const c=scrollY>kTop-vh*.5&&scrollY<($('savollar').hidden?$('aloqa'):$('savollar')).offsetTop-vh*.7;if(c!==inCat){inCat=c;miniShow()}
+  tabSet();
   if(y<hTop+hLen+vh){
     const p=clamp((y-hTop)/hLen),wide=vw>=900,m=step(p,.04,.42),dx=wide?vw*(.175*(1-m)-.05*m):-vw*.095*(1-m);
     frame(Math.round(clamp((p-.03)/.9)*N)%N);
@@ -231,6 +232,14 @@ function draw(){
   }
 }
 addEventListener('scroll',wake,{passive:true});
+/* ---------- pastki menyu (telefonda) ---------- */
+function tabSet(){const k=$('cd').open?'savat':scrollY<kTop-vh*.45?'bosh':tur==='fav'?'fav':'kat';for(const b of $('tab').children)b.toggleAttribute('aria-current',b.dataset.tab===k)}
+$('tab').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;const k=b.dataset.tab,sm=calm?'auto':'smooth';TG?.HapticFeedback?.selectionChanged?.();
+  if(k==='savat'){openCart();tabSet();return}for(const d of ochiq())d.close();
+  if(k==='bosh')scrollTo({top:0,behavior:sm});
+  else{const want=k==='fav'?'fav':'';if(tur!==want)$('chips').querySelector(`[data-t="${want}"]`)?.click();$('katalog').scrollIntoView({behavior:sm})}
+  setTimeout(tabSet,50)};
+$('cd').addEventListener('close',()=>setTimeout(tabSet,0));
 /* ---------- savollar ---------- */
 function drawFaq(){const L=SHOP.faq||[],o=[...$('faq').children].map(d=>d.open);$('savollar').hidden=!L.length;$('faq').innerHTML=L.map(([q,a],i)=>`<details${o[i]?' open':''}><summary>${esc(t(q))}</summary><p>${esc(t(a))}</p></details>`).join('')}
 $('faq').addEventListener('toggle',measure,true);
