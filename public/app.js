@@ -55,7 +55,7 @@ for(const d of OY){d.addEventListener('close',()=>{if(!ochiq().length){document.
 /* ---------- mahsulot oynasi ---------- */
 let cur,sel;
 function openP(id){cur=byId[id];const B=bori(cur);sel={size:cur.olchamlar.length===1&&B.length?B[0]:null,color:cur.ranglar[0][0],n:1};
-  $('pImg').src=cur.surat;$('pImg').alt=t(cur.nom);$('pName').textContent=t(cur.nom);drawStar($('pStar'),id);$('pPrice').textContent=som(cur.narx);$('pDesc').textContent=t(cur.tavsif);$('pErr').textContent='';drawP();show($('pd'))}
+  $('pImg').src=cur.surat;$('pImg').alt=t(cur.nom);$('pName').textContent=t(cur.nom);drawStar($('pStar'),id);$('pPrice').textContent=som(cur.narx);$('pDesc').textContent=t(cur.tavsif);$('pErr').textContent='';drawP();window.BB?.onP?.(id);show($('pd'))}
 function drawP(){
   const B=bori(cur),yoq=!B.length;$('pAdd').disabled=yoq;$('pAdd').textContent=t(yoq?'Sotuvda yo‘q':'Savatga qo‘shish');$('pJad').hidden=!jadval(cur);$('pQty').parentNode.hidden=yoq;
   $('pSizes').innerHTML=cur.olchamlar.map(s=>`<button class="sz" ${B.includes(s)?'':`disabled title="${t('Sotuvda yo‘q')}" `}aria-pressed="${s===sel.size}" data-s="${esc(s)}">${esc(t(s))}</button>`).join('');
@@ -240,10 +240,11 @@ const ST=[],bor=s=>Object.hasOwn(TIL,s);
  for(const e of document.querySelectorAll('[placeholder],[aria-label]'))for(const k of ['placeholder','aria-label']){const s=e.getAttribute(k);if(s&&bor(s))ST.push([e,k,s])}}
 function setTil(l){til=l;html.lang=l;$('til').value=l;save('bb-til',l);
   for(const [n,a,s] of ST)if(n.nodeType===3)n.data=a.replace(s,()=>t(s));else n.setAttribute(a,t(s));
-  drawFaq();drawChips();drawGrid();drawForm();drawCart();drawHero();if(W.length){wi=-1;pick();wall.querySelectorAll('button').forEach(b=>{const p=byId[b.dataset.id];b.setAttribute('aria-label',t(p.nom)+', '+som(p.narx))})}measure()}
+  drawFaq();drawChips();drawGrid();drawForm();drawCart();drawHero();for(const f of BB.hook)f();if(W.length){wi=-1;pick();wall.querySelectorAll('button').forEach(b=>{const p=byId[b.dataset.id];b.setAttribute('aria-label',t(p.nom)+', '+som(p.narx))})}measure()}
 $('til').onchange=e=>setTil(e.target.value);
 
 let lw=0;addEventListener('resize',()=>{if(html.clientWidth!==lw||innerWidth>=900){lw=html.clientWidth;measure()}});lw=html.clientWidth;
+window.BB={add,t,som,esc,ITEMS,byId,bori,toast,fly,openP,cur:()=>cur,hook:[]};const BB=window.BB;
 drawFaq();drawGrid();drawCart();measure();{const l=load('bb-til','uz');if(l==='ru'||l==='en')setTil(l)}document.fonts?.ready.then(measure);addEventListener('load',measure);
 const pid=new URLSearchParams(location.search).get('p');if(eskiN>cart.length)setTimeout(()=>toast(t('Savatdagi ba’zi kiyimlar sotuvdan olingan')),900);
 if(byId[pid]){history.replaceState(null,'',location.pathname+location.hash);$('katalog').scrollIntoView({behavior:'instant'});openP(pid)}

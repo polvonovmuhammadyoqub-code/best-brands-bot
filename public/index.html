@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>best brands: Toshkentda kiyim, poyabzal va aksessuarlar</title>
 <meta name="description" content="Erkaklar va ayollar uchun palto, kurtka, sviter, shim, poyabzal va aksessuarlar. O‘lcham tanlang, onlayn buyurtma bering, Toshkentda oling.">
-<meta name="claude:search" content="Premium onlayn kiyim do‘koni: erkaklar va ayollar kiyimi, poyabzal, aksessuarlar. Scroll qilinganda aylanadigan krossovka, yonga suriladigan veshalka, filtrli katalog, savat va Telegram orqali buyurtma formasi bor. To‘q zaytun, krem va yong‘oq ranglarida. Clothing store, fashion shop, e-commerce site.">
+<meta name="claude:search" content="Premium onlayn kiyim do‘koni: erkaklar va ayollar kiyimi, poyabzal, aksessuarlar. Scroll qilinganda aylanadigan krossovka, yonga suriladigan veshalka, kiyimni kiyib ko‘rsatadigan va 360° aylanadigan 3D maneken, filtrli katalog, savat va Telegram orqali buyurtma formasi bor. To‘q zaytun, krem va yong‘oq ranglarida. Clothing store, fashion shop, e-commerce site.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="bot/logo.jpg"><link rel="canonical" href="https://best-brands-bot.vercel.app/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="best brands"><meta property="og:title" content="best brands: kiyim, poyabzal, aksessuar"><meta property="og:description" content="Erkaklar va ayollar uchun kiyim do‘koni. Toshkent."><meta property="og:url" content="https://best-brands-bot.vercel.app/"><meta property="og:image" content="https://best-brands-bot.vercel.app/bot/salom.jpg"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="720"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#2b2e18">
@@ -12,12 +12,14 @@
 <link rel="preload" as="image" href="img/s/00.webp" fetchpriority="high"><link rel="preload" as="image" href="img/s/q0.webp">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="script" href="config.js"><link rel="preload" as="script" href="products.js"><link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Cormorant:wght@500;600&family=Manrope:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
+
 </head>
 <body>
 <header id="top">
   <a class="logo" href="#kirish">best brands</a>
-  <nav aria-label="Bo‘limlar"><a href="#garderob">Garderob</a><a href="#katalog">Katalog</a><a href="#savollar">Savollar</a><a href="#aloqa">Aloqa</a></nav>
+  <nav aria-label="Bo‘limlar"><a href="#garderob">Garderob</a><a href="#kiyin">Kiyinish</a><a href="#katalog">Katalog</a><a href="#savollar">Savollar</a><a href="#aloqa">Aloqa</a></nav>
   <select id="til" aria-label="Til"><option value="uz">O‘zb</option><option value="ru">Рус</option><option value="en">Eng</option></select>
   <button id="cartBtn" class="cart" aria-label="Savatni ochish"><span>Savat</span> <b id="cartN">0</b></button>
 </header>
@@ -49,6 +51,28 @@
   <div class="rack" id="rack" tabindex="0" role="group" aria-label="Veshalkadagi kiyimlar, yonga suriladi"><div class="wall" id="wall"></div></div>
   <button class="arr l" id="wL" aria-label="Oldingi kiyim">‹</button><button class="arr r" id="wR" aria-label="Keyingi kiyim">›</button>
   <div class="wbar"><div><strong id="wName"></strong><span id="wPrice"></span></div><span id="wNum"></span><button class="plusb" id="wPlus" aria-label="Mahsulotni ko‘rish"></button></div>
+</section>
+
+<section id="kiyin" aria-labelledby="kT">
+  <div class="kwrap">
+  <div class="khd"><h2 id="kT">Kiyinish xonasi</h2><p>Kiyimni tanlang, maneken darhol kiyib ko‘rsatadi. Barmoq bilan surib, 360° aylantiring.</p></div>
+  <div class="kstage" id="kStage">
+    <canvas id="kCv" tabindex="0" role="img" aria-label="Maneken"></canvas>
+    <p class="kload" id="kLoad" role="status">Maneken yuklanmoqda…</p><div class="kflat" id="kFlat"></div>
+    <p class="khint" id="kHint" aria-hidden="true"><span>‹</span> Aylantirish uchun suring <span>›</span></p>
+    <div class="kbar"><div class="kviews" id="kViews" role="group" aria-label="Ko‘rinish"><button data-v="0">Old</button><button data-v="0.5">Yon</button><button data-v="1">Orqa</button></div>
+    <button class="k360" id="k360" aria-pressed="true" aria-label="360° aylanish">360°</button></div>
+  </div>
+  <div class="kpan">
+    <div id="kLooksW"><h3>Tayyor obrazlar</h3><div class="klooks" id="kLooks"></div></div>
+    <div class="ktabs" id="kTabs" role="tablist" aria-label="Kiyim turi"></div>
+    <div class="kopts" id="kOpts" role="tabpanel"></div>
+    <div class="ksum"><h3>Sizning obrazingiz</h3><div id="kLines"></div>
+      <div class="kjam"><span>Jami</span><b id="kJami"></b></div><p class="err" id="kErr" role="alert"></p>
+      <button class="btn gold" id="kAdd">Obrazni savatga</button>
+      <p class="hint">Manekendagi ko‘rinish taxminiy: bichim va rang suratdagidek bo‘lmasligi mumkin.</p></div>
+  </div>
+  </div>
 </section>
 
 <section id="katalog">
@@ -111,5 +135,5 @@
 <div id="toast" role="status"></div>
 <script>/* faqat Telegram ichida kerak: oddiy brauzerda saytni kuttirmasin */
 let tgIn=/tgWebApp/.test(location.hash);try{tgIn=tgIn||!!sessionStorage.__telegram__initParams}catch{}
-if(tgIn)document.write('<script src="https://telegram.org/js/telegram-web-app.js"><\/script>')</script><script src="config.js"></script><script src="products.js"></script><script src="til.js?v=2"></script><script src="app.js?v=6"></script>
+if(tgIn)document.write('<script src="https://telegram.org/js/telegram-web-app.js"><\/script>')</script><script src="config.js"></script><script src="products.js"></script><script src="til.js?v=2"></script><script src="kiyin-til.js?v=1"></script><script src="app.js?v=7"></script><script type="module" src="kiyin.js?v=1"></script>
 </body></html>
