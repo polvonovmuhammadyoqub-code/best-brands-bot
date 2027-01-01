@@ -81,11 +81,13 @@ function zaxira(){$('kStage').classList.add('flat');$('kLoad').textContent=t('3D
 function Sahna(THREE){
 const V=THREE.Vector3, stage=$('kStage'), cv=$('kCv');
 let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'})}catch(e){zaxira();throw e}
-R.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1.75:2));R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.outputColorSpace=THREE.SRGBColorSpace;
+R.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1.75:2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.outputColorSpace=THREE.SRGBColorSpace;
 const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(26,1,.1,30);
 /* yorug'lik: studiyadagidek, iliq asosiy chiroq va orqadan sovuq chiziq */
-S.add(new THREE.HemisphereLight(0xfff4e2,0x2e2a1a,1.1));
-const key=new THREE.DirectionalLight(0xffe7c8,2.6);key.position.set(2.2,3.6,3.2);S.add(key);
+S.add(new THREE.HemisphereLight(0xfff4e2,0x2e2a1a,.8));
+const key=new THREE.DirectionalLight(0xffe7c8,3.1);key.position.set(2.2,3.6,3.2);S.add(key);
+key.castShadow=true;key.shadow.mapSize.set(innerWidth<700?1024:2048,innerWidth<700?1024:2048);Object.assign(key.shadow.camera,{left:-.75,right:.75,top:1.05,bottom:-1.05,near:1,far:9});key.shadow.bias=-.0004;key.shadow.normalBias=.012;key.shadow.radius=4;key.target.position.set(0,.9,0);S.add(key.target);
+const soyala=g=>g.traverse(o=>{if(o.isMesh&&!o.material.transparent){o.castShadow=o.receiveShadow=true}});   // o'z-o'ziga soya: yeng tanaga, palto shimga
 const rim=new THREE.DirectionalLight(0xcfe0ff,1.6);rim.position.set(-2.6,2.4,-2.8);S.add(rim);
 const fill=new THREE.DirectionalLight(0xfff1dc,.7);fill.position.set(-3,1.2,2);S.add(fill);
 const env=(()=>{const pm=new THREE.PMREMGenerator(R),e=new THREE.Scene(),g=new THREE.BoxGeometry(1,1,1);
@@ -105,7 +107,7 @@ function tex(kind){if(TX[kind])return TX[kind];const c=document.createElement('c
   else if(kind==='denim'){for(let i=-256;i<256;i+=4){x.strokeStyle=`rgba(255,255,255,${rnd(.05,.22)})`;x.lineWidth=1.4;x.beginPath();x.moveTo(i,256);x.lineTo(i+256,0);x.stroke()}noise(2500,.12)}
   else if(kind==='gabardine'){for(let i=-256;i<256;i+=3){x.strokeStyle=`rgba(0,0,0,${rnd(.02,.07)})`;x.beginPath();x.moveTo(i,256);x.lineTo(i+256,0);x.stroke()}noise(800,.05)}
   else if(kind==='leather'||kind==='suede'){noise(5000,kind==='suede'?.1:.06);for(let i=0;i<60;i++){x.strokeStyle='rgba(0,0,0,.05)';x.beginPath();x.moveTo(rnd(0,256),rnd(0,256));x.lineTo(rnd(0,256),rnd(0,256));x.stroke()}}
-  else if(kind==='nylon'){for(let r=0;r<256;r+=64){const g=x.createLinearGradient(0,r,0,r+64);g.addColorStop(0,'rgba(0,0,0,.04)');g.addColorStop(.5,'rgba(255,255,255,.06)');g.addColorStop(1,'rgba(0,0,0,.04)');x.fillStyle=g;x.fillRect(0,r,256,32)}noise(600,.04)}
+  else if(kind==='nylon'){for(let r=0;r<256;r+=64){const g=x.createLinearGradient(0,r,0,r+64);g.addColorStop(0,'rgba(0,0,0,.02)');g.addColorStop(.5,'rgba(255,255,255,.03)');g.addColorStop(1,'rgba(0,0,0,.02)');x.fillStyle=g;x.fillRect(0,r,256,32)}noise(600,.04)}
   else{for(let i=0;i<256;i+=2){x.fillStyle=`rgba(0,0,0,${rnd(0,.05)})`;x.fillRect(0,i,256,1);x.fillRect(i,0,1,256)}noise(3000,.07)}
   const T=new THREE.CanvasTexture(c);T.wrapS=T.wrapT=THREE.RepeatWrapping;T.colorSpace=THREE.SRGBColorSpace;T.anisotropy=4;return TX[kind]=T}
 const QISM={wool:[.86,.0,.7],cotton:[.82,0,.6],knit:[.95,0,.9],denim:[.8,0,.5],gabardine:[.7,0,.5],nylon:[.42,0,.3],leather:[.36,0,.12],suede:[.9,0,.8],sneaker:[.55,0,.2]};
@@ -116,7 +118,7 @@ function mat(kind,hex,o={}){const [rough,met,sheen]=QISM[kind]||QISM.cotton;
 const shade=(hex,k)=>'#'+new THREE.Color(hex).multiplyScalar(k).getHexString();
 
 /* ---------- geometriya: halqalardan naycha ---------- */
-function sweep(rings,{seg=30,tile=.07,cap0=false,cap1=false}={}){
+function sweep(rings,{seg=30,tile=.07,cap0=false,cap1=false,fold=0}={}){
   const n=rings.length,pos=[],nor=[],uv=[],idx=[];let len=0,prev=null;
   const mx=Math.max(...rings.map(r=>Math.max(r.rx,r.rz))),ur=Math.max(1,Math.round(Math.PI*2*mx/tile));
   const C=[];
@@ -134,6 +136,11 @@ function sweep(rings,{seg=30,tile=.07,cap0=false,cap1=false}={}){
   /* uchburchak yo'nalishi normal bilan bir xil bo'lsin */
   const P=i=>new V(pos[i*3],pos[i*3+1],pos[i*3+2]),f=new V().crossVectors(P(idx[1]).sub(P(idx[0])),P(idx[2]).sub(P(idx[0])));
   if(f.dot(new V(nor[idx[0]*3],nor[idx[0]*3+1],nor[idx[0]*3+2]))<0){for(let i=0;i<idx.length;i+=3){const k=idx[i+1];idx[i+1]=idx[i+2];idx[i+2]=k}g.setIndex(idx)}
+  /* mato burmalari: faqat tashqariga, pastga tomon sal chuqurroq (tekis naycha multikdek ko'rinmasin) */
+  if(fold){const P=g.attributes.position;for(let i=0;i<n;i++){const r=rings[i],rr=(r.rx+r.rz)/2,ph=Math.sin(i*.55)*1.4,t=.55+.45*i/Math.max(1,n-1);
+      for(let j=0;j<=seg;j++){const an=j/seg*Math.PI*2,v=.55*(.5+.5*Math.sin(6*an+ph))+.45*(.5+.5*Math.sin(11*an-ph*1.7+i*.4)),d=fold*rr*v*v*t,k=i*(seg+1)+j;
+        P.setXYZ(k,P.getX(k)+nor[k*3]*d,P.getY(k)+nor[k*3+1]*d,P.getZ(k)+nor[k*3+2]*d)}}
+    g.computeVertexNormals()}
   return g}
 const lerp=(a,b,k)=>a+(b-a)*k, L3=(a,b,k)=>a.map((v,i)=>lerp(v,b[i],k));
 const mesh=(g,m,p)=>{const o=new THREE.Mesh(g,m);if(p)o.position.set(...p);return o};
@@ -161,14 +168,14 @@ const geo=d=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new T
 function tanaQoy(o){ich.add(new THREE.Mesh(geo(o.ich),ichM));body.add(new THREE.Mesh(geo(o.tana),teri),new THREE.Mesh(geo(o.bosh),teri));
   for(const q of o.qol)body.add(new THREE.Mesh(geo(q),teri));
   o.tovon.forEach((t,i)=>{const m=new THREE.Mesh(geo(t),teri);body.add(m);qism['tovon'+(i?1:-1)]=[m]});
-  korinish();$('kLoad').hidden=true;stage.classList.add('ready');wake()}
+  soyala(body);soyala(ich);korinish();$('kLoad').hidden=true;stage.classList.add('ready');wake()}
 {const sifat=innerWidth<700?.85:1;let ok=false;const ozi=()=>{if(!ok){ok=true;setTimeout(()=>tanaQoy(odam(sifat)),30)}};
   try{const w=new Worker(new URL('./odam-ishchi.js?v=2',import.meta.url),{type:'module'});w.onmessage=e=>{if(!ok){ok=true;tanaQoy(e.data)}w.terminate()};w.onerror=ozi;w.postMessage({sifat});setTimeout(ozi,9000)}catch{ozi()}}
 /* shim tanlanmasa: oddiy ichki shortik */
 const ichM=mat('cotton','#3b3e42');
 const ich=new THREE.Group();turn.add(ich);
 /* aylanadigan taglik va soya */
-const tag=mesh(new THREE.CylinderGeometry(.43,.45,.04,72),new THREE.MeshPhysicalMaterial({color:0x2a2412,roughness:.45,clearcoat:.5,clearcoatRoughness:.3}),[0,-.02,0]);turn.add(tag);
+const tag=mesh(new THREE.CylinderGeometry(.43,.45,.04,72),new THREE.MeshPhysicalMaterial({color:0x2a2412,roughness:.45,clearcoat:.5,clearcoatRoughness:.3}),[0,-.02,0]);tag.receiveShadow=true;turn.add(tag);
 const halqa=mesh(new THREE.TorusGeometry(.432,.004,8,96),new THREE.MeshStandardMaterial({color:0xd0a550,metalness:.9,roughness:.3}),[0,0,0]);halqa.rotation.x=Math.PI/2;turn.add(halqa);
 const soyaT=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(0,0,0,.55)');g.addColorStop(.6,'rgba(0,0,0,.18)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
 const soya=mesh(new THREE.PlaneGeometry(.62,.5),new THREE.MeshBasicMaterial({map:soyaT,transparent:true,depthWrite:false}),[0,.002,.02]);soya.rotation.x=-Math.PI/2;turn.add(soya);
@@ -181,19 +188,19 @@ function chiziq(g,m,a,b,r=.003){const A=new V(...a),B=new V(...b),o=mesh(new THR
 const oraliq=(a,b,n)=>Array.from({length:n},(_,i)=>lerp(a,b,i/(n-1)));
 function yasa(id,hex){const u=U[id],g=new THREE.Group(),k=u.k,m=mat(u.mat,hex),q=mat(u.mat,shade(hex,.8));
   if(u.slot==='ichki'){const d={tee:.009,polo:.011,sweat:.016,knit:.022,turtle:.012}[k],hem={tee:.99,polo:.99,sweat:.955,knit:.95,turtle:.97}[k];g.userData.d=d;
-    g.add(mesh(sweep(torso([hem,...TANA.map(r=>r[0]).filter(y=>y>hem&&y<1.52),1.52],d)),m));
+    g.add(mesh(sweep(torso([hem,...TANA.map(r=>r[0]).filter(y=>y>hem&&y<1.52),1.52],d),{fold:.05}),m));
     if(k==='turtle')g.add(mesh(sweep([{c:[0,1.49,.002],rx:.084,rz:.078},{c:[0,1.53,.002],rx:.074,rz:.072},{c:[0,1.6,.006],rx:.069,rz:.068},{c:[0,1.632,.008],rx:.068,rz:.067},{c:[0,1.642,.008],rx:.06,rz:.06}]),m));
     else g.add(mesh(sweep([{c:[0,1.505,.004],rx:.088+d,rz:.076+d},{c:[0,1.522,.002],rx:.076,rz:.072},{c:[0,1.532,.002],rx:.069,rz:.068}]),k==='tee'?m:q));
     if(k==='polo'){g.add(yoqa(q,1.53,.071,.013,.4));chiziq(g,q,[0,1.53,oldi(1.53,0,d)-.01],[0,1.36,oldi(1.36,0,d)+.002],.006);for(const y of [1.48,1.42])tugma(g,q,y,0,d+.004,.006)}
     if(k==='sweat'||k==='knit')g.add(mesh(sweep(torso([hem-.005,hem+.04],d+.005)),q));
     const long=k==='sweat'||k==='knit'||k==='turtle';
-    for(const s of [-1,1]){const y1=ball(.054+d*.8,m,[.178*s,1.425,0],[1.12,.78,1]),y2=mesh(sweep(qol(s,d+.004,long?1.02:.42,long?0:.016)),m);y1.userData.yeng=y2.userData.yeng=1;g.add(y1,y2);
+    for(const s of [-1,1]){const y1=ball(.054+d*.8,m,[.178*s,1.425,0],[1.12,.78,1]),y2=mesh(sweep(qol(s,d+.004,long?1.02:.42,long?0:.016),{fold:.1}),m);y1.userData.yeng=y2.userData.yeng=1;g.add(y1,y2);
       if(long&&k!=='turtle'){const {E,W}=QOL(s);g.add(Object.assign(mesh(sweep([{c:L3(E,W,.86),rx:.035+d,rz:.035+d,s:[0,0,1]},{c:W,rx:.033+d,rz:.033+d,s:[0,0,1]}]),q),{userData:{yeng:1}}))}}}
   if(u.slot==='ustki'){const d={jacket:.03,bomber:.032,blazer:.026,coat:.036,trench:.034}[k],hem={jacket:.985,bomber:.98,blazer:.84,coat:.56,trench:.52}[k];g.userData.d=d;
     const flare=y=>y<.93?(.93-y)*.12:0;
     const ys=[hem,...[.6,.7,.8,.88].filter(y=>y>hem),...TANA.map(r=>r[0]).filter(y=>y>Math.max(hem,.86)&&y<1.5),1.5];
-    g.add(mesh(sweep(torso(ys,d,flare,1)),m));
-    for(const s of [-1,1]){g.add(ball(.056+d*.8,m,[.176*s,1.422,0],[1.15,.74,1]));g.add(mesh(sweep(qol(s,d,1.08,.006)),m))}
+    g.add(mesh(sweep(torso(ys,d,flare,1),{fold:.08}),m));
+    for(const s of [-1,1]){g.add(ball(.056+d*.8,m,[.176*s,1.422,0],[1.15,.74,1]));g.add(mesh(sweep(qol(s,d,1.08,.006),{fold:.11}),m))}
     if(k==='bomber'){g.add(mesh(sweep(torso([hem-.005,hem+.045],d+.006)),q));g.add(yoqa(q,1.505,.082,.018,.15));chiziq(g,new THREE.MeshStandardMaterial({color:0x9a9a94,metalness:.8,roughness:.35}),[0,hem+.04,oldi(hem+.04,0,d)+.003],[0,1.47,oldi(1.47,0,d)+.003],.0035);
       for(const s of [-1,1]){const {W}=QOL(s);g.add(mesh(sweep([{c:L3(QOL(s).E,W,.85),rx:.044+d,rz:.044+d,s:[0,0,1]},{c:L3(W,QOL(s).H,.12),rx:.04+d,rz:.04+d,s:[0,0,1]}]),q))}}
     if(k==='jacket'){g.add(yoqa(m,1.5,.09,.02,.3));const z=new THREE.MeshStandardMaterial({color:0xc8c8c2,metalness:.9,roughness:.25});
@@ -212,7 +219,7 @@ function yasa(id,hex){const u=U[id],g=new THREE.Group(),k=u.k,m=mat(u.mat,hex),q
         g.add(mesh(sweep(torso([1.045,1.085],d+.009)),q));const bk=mesh(new THREE.BoxGeometry(.05,.045,.012),q,[0,1.065,oldi(1.065,0,d+.009)+.004]);g.add(bk)}}}
   if(u.slot==='shim'){const d=k==='jeans'?.018:.02,y1=k==='wide'?.035:k==='jeans'?.07:.055;
     g.add(mesh(sweep(torso([.83,.88,.93,1.0,1.06],d+.008),{cap0:true}),m));g.add(mesh(sweep(torso([1.045,1.075],d+.005)),q));
-    for(const s of [-1,1])g.add(mesh(sweep(oyoq(s,d,y1,k==='wide'?.03:0),{tile:k==='jeans'?.05:.07}),m));
+    for(const s of [-1,1])g.add(mesh(sweep(oyoq(s,d,y1,k==='wide'?.03:0),{tile:k==='jeans'?.05:.07,fold:k==='wide'?.13:.09}),m));
     if(k==='jeans'){const st=new THREE.MeshStandardMaterial({color:0xc9883a,roughness:.6});for(const s of [-1,1])chiziq(g,st,[.06*s,1.03,oldi(1.03,.06*s,d)+.002],[.13*s,.96,oldi(.96,.13*s,d)+.002],.0022)}
   }
   if(u.slot==='poyabzal'){const sole=k==='sneaker'?'#efeae0':k==='loafer'||k==='derby'?shade(hex,.55):'#1a1714';
@@ -240,7 +247,7 @@ const KIY={};
 function kiyintir(lk,rangi){const xohish={};for(const s of ['ichki','ustki','shim','poyabzal'])if(lk[s])xohish[s]=lk[s];for(const id of lk.aks)xohish['a:'+U[id].k]=id;
   const kim=s=>xohish[s]?xohish[s]+rangi(xohish[s])[1]:'',del=s=>{turn.remove(KIY[s].g);KIY[s].g.traverse(o=>o.geometry?.dispose());delete KIY[s]};
   for(const s of Object.keys(KIY))if(KIY[s].kim!==kim(s)||s==='a:scarf'&&KIY[s].ost!==kim('ustki')+kim('ichki'))del(s);
-  for(const s of Object.keys(xohish))if(!KIY[s]){const id=xohish[s],g=yasa(id,rangi(id)[1]);turn.add(g);KIY[s]={kim:kim(s),ost:kim('ustki')+kim('ichki'),g,t0:performance.now()}}
+  for(const s of Object.keys(xohish))if(!KIY[s]){const id=xohish[s],g=yasa(id,rangi(id)[1]);soyala(g);turn.add(g);KIY[s]={kim:kim(s),ost:kim('ustki')+kim('ichki'),g,t0:performance.now()}}
   korinish();
   matn();wake()}
 
