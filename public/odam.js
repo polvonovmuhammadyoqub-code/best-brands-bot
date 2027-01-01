@@ -79,12 +79,10 @@ export function odam(sifat=1){
   /* bosh va yuz */
   const B=[0,1.752,-.004];
   const HS=1.06,bosh=(X,Y,Z)=>bosh0(X/HS,1.66+(Y-1.66)/HS,Z/HS)*HS,soch=(X,Y,Z)=>soch0(X/HS,1.66+(Y-1.66)/HS,Z/HS)*HS;
-  /* bosh: yuzsiz oddiy maneken boshi (ko'z, lab, quloq, soch yo'q), faqat yumshoq burun va iyak chizig'i */
+  /* bosh: tuxumsimon silliq maneken boshi, yuz belgilari yo'q */
   const bosh0=(x,y,z)=>{let d=ell(x,y,z,B,[.079,.099,.097]);
     d=smin(d,ell(x,y,z,[0,1.69,.028],[.067,.057,.068]),.035);                    // jag'
     d=smin(d,sph(x,y,z,[0,1.658,.07],.022),.025);                               // iyak
-    d=smin(d,ell(x,y,z,[0,1.766,.068],[.056,.016,.026]),.03);                   // peshona
-    d=smin(d,cone(x,y,z,[0,1.752,.088],[0,1.722,.1],.008,.011),.02);            // yumshoq burun
     d=smin(d,cone(x,y,z,[0,1.49,-.004],[0,1.68,.012],.0635,.0535),.03);         // bo'yin (tanadagidan sal ingichka: chok ko'rinmasin)
     return Math.max(d,1.565-y)};
   /* soch: boshning ustki qismi, peshona va ensadan qirqilgan */

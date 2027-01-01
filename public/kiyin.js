@@ -1,6 +1,6 @@
 /* Kiyinish xonasi: 3D maneken. Kiyim tanlansa maneken kiyib ko'rsatadi, barmoq bilan 360° aylanadi.
    Kiyim shakli mahsulot turidan va nomidan olinadi, rangi mahsulot rangidan. Admin yangi kiyim qo'shsa, u ham ko'rinadi. */
-import {TANA,prof,QOL,OYOQ,odam} from './odam.js?v=2';
+import {TANA,prof,QOL,OYOQ,odam} from './odam.js?v=3';
 const BB=window.BB, $=i=>document.getElementById(i);
 if(BB&&$('kiyin'))kiyin();
 
@@ -118,7 +118,7 @@ function mat(kind,hex,o={}){const [rough,met,sheen]=QISM[kind]||QISM.cotton;
 const shade=(hex,k)=>'#'+new THREE.Color(hex).multiplyScalar(k).getHexString();
 
 /* ---------- geometriya: halqalardan naycha ---------- */
-function sweep(rings,{seg=30,tile=.07,cap0=false,cap1=false,fold=0}={}){
+function sweep(rings,{seg=30,tile=.07,cap0=false,cap1=false,fold=0,fw=null}={}){
   const n=rings.length,pos=[],nor=[],uv=[],idx=[];let len=0,prev=null;
   const mx=Math.max(...rings.map(r=>Math.max(r.rx,r.rz))),ur=Math.max(1,Math.round(Math.PI*2*mx/tile));
   const C=[];
@@ -137,7 +137,7 @@ function sweep(rings,{seg=30,tile=.07,cap0=false,cap1=false,fold=0}={}){
   const P=i=>new V(pos[i*3],pos[i*3+1],pos[i*3+2]),f=new V().crossVectors(P(idx[1]).sub(P(idx[0])),P(idx[2]).sub(P(idx[0])));
   if(f.dot(new V(nor[idx[0]*3],nor[idx[0]*3+1],nor[idx[0]*3+2]))<0){for(let i=0;i<idx.length;i+=3){const k=idx[i+1];idx[i+1]=idx[i+2];idx[i+2]=k}g.setIndex(idx)}
   /* mato burmalari: faqat tashqariga, pastga tomon sal chuqurroq (tekis naycha multikdek ko'rinmasin) */
-  if(fold){const P=g.attributes.position;for(let i=0;i<n;i++){const r=rings[i],rr=(r.rx+r.rz)/2,ph=Math.sin(i*.55)*1.4,t=.55+.45*i/Math.max(1,n-1);
+  if(fold){const P=g.attributes.position;for(let i=0;i<n;i++){const r=rings[i],rr=(r.rx+r.rz)/2,ph=Math.sin(i*.55)*1.4,t=fw?fw(r,i/Math.max(1,n-1)):.55+.45*i/Math.max(1,n-1);if(t<=0)continue;
       for(let j=0;j<=seg;j++){const an=j/seg*Math.PI*2,v=.55*(.5+.5*Math.sin(6*an+ph))+.45*(.5+.5*Math.sin(11*an-ph*1.7+i*.4)),d=fold*rr*v*v*t,k=i*(seg+1)+j;
         P.setXYZ(k,P.getX(k)+nor[k*3]*d,P.getY(k)+nor[k*3+1]*d,P.getZ(k)+nor[k*3+2]*d)}}
     g.computeVertexNormals()}
@@ -148,7 +148,12 @@ const ball=(r,m,p,sc=[1,1,1])=>{const o=mesh(new THREE.SphereGeometry(r,28,20),m
 
 /* tana o'lchamlari (metr): oyoq tagi y=0 */
 const clamp01=v=>Math.max(0,Math.min(1,v));
-const torso=(ys,d,ext=()=>0,hip=0)=>ys.map(y=>{const [rx,rz]=prof(hip?Math.max(y,.95):y),e=ext(y);return {c:[0,y,0],rx:rx+d+e,rz:rz+d+e*.75}});
+const c01=v=>Math.max(0,Math.min(1,v));
+const FW={etak:r=>c01((1.16-r.c[1])/.28),yeng:(r,k)=>c01((k-.3)/.7),poch:r=>c01((.82-r.c[1])/.4)};   // burma qayerda: etakda, yeng uchida, tizzadan pastda
+/* yelka ustida teri ko'rinmasin: 1.49 atrofida kiyim sal kengroq; ustki kiyim belda shim ustidan o'tsin */
+const YELKA=[[1.38,0],[1.43,.02],[1.46,.05],[1.49,.068],[1.515,.05],[1.535,.014],[1.56,0]];
+const yelka=y=>{for(let i=1;i<YELKA.length;i++)if(y<=YELKA[i][0]){const a=YELKA[i-1],b=YELKA[i];return y<a[0]?0:a[1]+(b[1]-a[1])*(y-a[0])/(b[0]-a[0])}return 0};
+const torso=(ys,d,ext=()=>0,hip=0)=>ys.map(y=>{const [rx,rz]=prof(hip?Math.max(y,.95):y),e=ext(y)+(hip?.014*c01((1.13-y)/.08):0),sh=yelka(y);return {c:[0,y,0],rx:rx+d+e+sh,rz:rz+d+e*.75+sh*.12}});
 const qol=(s,d,to=1,fl=0)=>{const {S,E,W}=QOL(s),r=[];const pts=[[S,.054],[L3(S,E,.5),.047],[E,.04],[L3(E,W,.5),.036],[W,.029],[L3(W,QOL(s).H,.4),.031]];
   const tot=Math.min(5,4*to);for(let i=0;i<=Math.ceil(tot*2);i++){const u=Math.min(tot,i/2),k=Math.floor(u),f=u-k,a=pts[Math.min(5,k)],b=pts[Math.min(5,k+1)];
     const rr=lerp(a[1],b[1],f)+d+fl*(u/tot);r.push({c:L3(a[0],b[0],f),rx:rr,rz:rr,s:[0,0,1]})}
@@ -170,7 +175,7 @@ function tanaQoy(o){ich.add(new THREE.Mesh(geo(o.ich),ichM));body.add(new THREE.
   o.tovon.forEach((t,i)=>{const m=new THREE.Mesh(geo(t),teri);body.add(m);qism['tovon'+(i?1:-1)]=[m]});
   soyala(body);soyala(ich);korinish();$('kLoad').hidden=true;stage.classList.add('ready');wake()}
 {const sifat=innerWidth<700?.85:1;let ok=false;const ozi=()=>{if(!ok){ok=true;setTimeout(()=>tanaQoy(odam(sifat)),30)}};
-  try{const w=new Worker(new URL('./odam-ishchi.js?v=2',import.meta.url),{type:'module'});w.onmessage=e=>{if(!ok){ok=true;tanaQoy(e.data)}w.terminate()};w.onerror=ozi;w.postMessage({sifat});setTimeout(ozi,9000)}catch{ozi()}}
+  try{const w=new Worker(new URL('./odam-ishchi.js?v=3',import.meta.url),{type:'module'});w.onmessage=e=>{if(!ok){ok=true;tanaQoy(e.data)}w.terminate()};w.onerror=ozi;w.postMessage({sifat});setTimeout(ozi,9000)}catch{ozi()}}
 /* shim tanlanmasa: oddiy ichki shortik */
 const ichM=mat('cotton','#3b3e42');
 const ich=new THREE.Group();turn.add(ich);
@@ -188,19 +193,19 @@ function chiziq(g,m,a,b,r=.003){const A=new V(...a),B=new V(...b),o=mesh(new THR
 const oraliq=(a,b,n)=>Array.from({length:n},(_,i)=>lerp(a,b,i/(n-1)));
 function yasa(id,hex){const u=U[id],g=new THREE.Group(),k=u.k,m=mat(u.mat,hex),q=mat(u.mat,shade(hex,.8));
   if(u.slot==='ichki'){const d={tee:.009,polo:.011,sweat:.016,knit:.022,turtle:.012}[k],hem={tee:.99,polo:.99,sweat:.955,knit:.95,turtle:.97}[k];g.userData.d=d;
-    g.add(mesh(sweep(torso([hem,...TANA.map(r=>r[0]).filter(y=>y>hem&&y<1.52),1.52],d),{fold:.05}),m));
+    g.add(mesh(sweep(torso([hem,...TANA.map(r=>r[0]).filter(y=>y>hem&&y<1.52),1.52],d),{fold:.05,fw:FW.etak}),m));
     if(k==='turtle')g.add(mesh(sweep([{c:[0,1.49,.002],rx:.084,rz:.078},{c:[0,1.53,.002],rx:.074,rz:.072},{c:[0,1.6,.006],rx:.069,rz:.068},{c:[0,1.632,.008],rx:.068,rz:.067},{c:[0,1.642,.008],rx:.06,rz:.06}]),m));
     else g.add(mesh(sweep([{c:[0,1.505,.004],rx:.088+d,rz:.076+d},{c:[0,1.522,.002],rx:.076,rz:.072},{c:[0,1.532,.002],rx:.069,rz:.068}]),k==='tee'?m:q));
     if(k==='polo'){g.add(yoqa(q,1.53,.071,.013,.4));chiziq(g,q,[0,1.53,oldi(1.53,0,d)-.01],[0,1.36,oldi(1.36,0,d)+.002],.006);for(const y of [1.48,1.42])tugma(g,q,y,0,d+.004,.006)}
     if(k==='sweat'||k==='knit')g.add(mesh(sweep(torso([hem-.005,hem+.04],d+.005)),q));
     const long=k==='sweat'||k==='knit'||k==='turtle';
-    for(const s of [-1,1]){const y1=ball(.054+d*.8,m,[.178*s,1.425,0],[1.12,.78,1]),y2=mesh(sweep(qol(s,d+.004,long?1.02:.42,long?0:.016),{fold:.1}),m);y1.userData.yeng=y2.userData.yeng=1;g.add(y1,y2);
+    for(const s of [-1,1]){const y1=ball(.054+d*.8,m,[.178*s,1.425,0],[1.12,.78,1]),y2=mesh(sweep(qol(s,d+.004,long?1.02:.42,long?0:.016),{fold:.1,fw:FW.yeng}),m);y1.userData.yeng=y2.userData.yeng=1;g.add(y1,y2);
       if(long&&k!=='turtle'){const {E,W}=QOL(s);g.add(Object.assign(mesh(sweep([{c:L3(E,W,.86),rx:.035+d,rz:.035+d,s:[0,0,1]},{c:W,rx:.033+d,rz:.033+d,s:[0,0,1]}]),q),{userData:{yeng:1}}))}}}
   if(u.slot==='ustki'){const d={jacket:.03,bomber:.032,blazer:.026,coat:.036,trench:.034}[k],hem={jacket:.985,bomber:.98,blazer:.84,coat:.56,trench:.52}[k];g.userData.d=d;
     const flare=y=>y<.93?(.93-y)*.12:0;
     const ys=[hem,...[.6,.7,.8,.88].filter(y=>y>hem),...TANA.map(r=>r[0]).filter(y=>y>Math.max(hem,.86)&&y<1.5),1.5];
-    g.add(mesh(sweep(torso(ys,d,flare,1),{fold:.08}),m));
-    for(const s of [-1,1]){g.add(ball(.056+d*.8,m,[.176*s,1.422,0],[1.15,.74,1]));g.add(mesh(sweep(qol(s,d,1.08,.006),{fold:.11}),m))}
+    g.add(mesh(sweep(torso(ys,d,flare,1),{fold:.08,fw:FW.etak}),m));
+    for(const s of [-1,1]){g.add(ball(.058+d*.8,m,[.176*s,1.428,0],[1.15,.84,1]));g.add(mesh(sweep(qol(s,d,1.08,.006),{fold:.11,fw:FW.yeng}),m))}
     if(k==='bomber'){g.add(mesh(sweep(torso([hem-.005,hem+.045],d+.006)),q));g.add(yoqa(q,1.505,.082,.018,.15));chiziq(g,new THREE.MeshStandardMaterial({color:0x9a9a94,metalness:.8,roughness:.35}),[0,hem+.04,oldi(hem+.04,0,d)+.003],[0,1.47,oldi(1.47,0,d)+.003],.0035);
       for(const s of [-1,1]){const {W}=QOL(s);g.add(mesh(sweep([{c:L3(QOL(s).E,W,.85),rx:.044+d,rz:.044+d,s:[0,0,1]},{c:L3(W,QOL(s).H,.12),rx:.04+d,rz:.04+d,s:[0,0,1]}]),q))}}
     if(k==='jacket'){g.add(yoqa(m,1.5,.09,.02,.3));const z=new THREE.MeshStandardMaterial({color:0xc8c8c2,metalness:.9,roughness:.25});
@@ -219,7 +224,7 @@ function yasa(id,hex){const u=U[id],g=new THREE.Group(),k=u.k,m=mat(u.mat,hex),q
         g.add(mesh(sweep(torso([1.045,1.085],d+.009)),q));const bk=mesh(new THREE.BoxGeometry(.05,.045,.012),q,[0,1.065,oldi(1.065,0,d+.009)+.004]);g.add(bk)}}}
   if(u.slot==='shim'){const d=k==='jeans'?.018:.02,y1=k==='wide'?.035:k==='jeans'?.07:.055;
     g.add(mesh(sweep(torso([.83,.88,.93,1.0,1.06],d+.008),{cap0:true}),m));g.add(mesh(sweep(torso([1.045,1.075],d+.005)),q));
-    for(const s of [-1,1])g.add(mesh(sweep(oyoq(s,d,y1,k==='wide'?.03:0),{tile:k==='jeans'?.05:.07,fold:k==='wide'?.13:.09}),m));
+    for(const s of [-1,1])g.add(mesh(sweep(oyoq(s,d,y1,k==='wide'?.03:0),{tile:k==='jeans'?.05:.07,fold:k==='wide'?.13:.09,fw:FW.poch}),m));
     if(k==='jeans'){const st=new THREE.MeshStandardMaterial({color:0xc9883a,roughness:.6});for(const s of [-1,1])chiziq(g,st,[.06*s,1.03,oldi(1.03,.06*s,d)+.002],[.13*s,.96,oldi(.96,.13*s,d)+.002],.0022)}
   }
   if(u.slot==='poyabzal'){const sole=k==='sneaker'?'#efeae0':k==='loafer'||k==='derby'?shade(hex,.55):'#1a1714';
@@ -254,7 +259,7 @@ function kiyintir(lk,rangi){const xohish={};for(const s of ['ichki','ustki','shi
 function korinish(){const lk=look,uzun=lk.ustki&&['coat','trench','blazer'].includes(U[lk.ustki].k);
   for(const s of [-1,1])for(const o of qism['tovon'+s])o.visible=!KIY.poyabzal;
   if(KIY['a:belt'])KIY['a:belt'].g.visible=!uzun;ich.visible=!KIY.shim;
-  if(KIY.ichki)KIY.ichki.g.traverse(o=>{if(o.userData.yeng)o.visible=!KIY.ustki})}
+  if(KIY.ichki){KIY.ichki.g.traverse(o=>{if(o.userData.yeng)o.visible=!KIY.ustki});KIY.ichki.g.userData.sk=KIY.ustki?.955:1}}   // ichki kiyim ustkidan chiqib turmasin
 
 /* ---------- aylantirish ---------- */
 let rot=-.32,vel=0,auto=false,drag=null,goal=null,vis=false,raf=0,last=0;const btn={setAttribute(){}};
@@ -272,7 +277,7 @@ function tick(n){raf=0;const dt=Math.min(50,n-(last||n))/16.7;last=n;let more=fa
   if(drag)more=true;else if(goal!==null){rot+=(goal-rot)*Math.min(1,.12*dt);if(Math.abs(goal-rot)<.001){rot=goal;goal=null}else more=true}
   else if(Math.abs(vel)>.0005){rot+=vel*dt;vel*=Math.pow(.93,dt);more=true}else if(auto){rot+=.006*dt;more=true}
   turn.rotation.y=rot;
-  for(const k of Object.values(KIY)){const p=Math.min(1,(n-k.t0)/380);if(p<1){const s=1+.05*(1-p)**2;k.g.scale.set(s,1+.012*(1-p)**2,s);more=true}else if(k.g.scale.x!==1)k.g.scale.set(1,1,1)}
+  for(const k of Object.values(KIY)){const p=Math.min(1,(n-k.t0)/380),b=k.g.userData.sk||1;if(p<1){const s=b*(1+.05*(1-p)**2);k.g.scale.set(s,1+.012*(1-p)**2,s);more=true}else if(k.g.scale.x!==b)k.g.scale.set(b,1,b)}
   R.render(S,cam);if(more)wake();else last=0}
 function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;
   const f=Math.tan(cam.fov*Math.PI/360),dh=1.02/f,dw=.58/(f*cam.aspect),d=Math.max(dh,dw);cam.position.set(0,1.02,d);cam.lookAt(0,.9,0);cam.updateProjectionMatrix();wake()}
