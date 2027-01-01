@@ -106,7 +106,7 @@
 
 <dialog id="pd" aria-labelledby="pName"><button class="x" data-close aria-label="Yopish"></button><div class="pwrap">
   <img id="pImg" alt=""><div class="pinfo">
-  <div class="nomq"><h2 id="pName"></h2><button class="star" id="pUl" aria-label="Ulashish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M8 7l4-3.8L16 7M6 11H4.8v9.2h14.4V11H18"/></svg></button><button class="star" id="pStar"></button></div><p class="price" id="pPrice"></p><p id="pDesc"></p>
+  <div class="nomq"><h2 id="pName"></h2><button class="star" id="pUl" aria-label="Ulashish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M8 7l4-3.8L16 7M6 11H4.8v9.2h14.4V11H18"/></svg></button><button class="star" id="pStar" aria-label="Sevimlilar"></button></div><p class="price" id="pPrice"></p><p id="pDesc"></p>
   <fieldset><legend>O‘lcham</legend><div class="opts" id="pSizes"></div><p class="err" id="pErr" role="alert"></p><button class="link" id="pJad">O‘lcham jadvali</button></fieldset>
   <fieldset><legend>Rang: <span id="pColor"></span></legend><div class="opts" id="pColors"></div><p class="hint" id="pHint"></p></fieldset>
   <div class="buy"><div class="qty"><button id="pMinus" aria-label="Kamaytirish">−</button><output id="pQty">1</output><button id="pPlus" aria-label="Ko‘paytirish">+</button></div><button class="btn dark" id="pAdd">Savatga qo‘shish</button></div>
@@ -142,4 +142,5 @@
 <script>/* faqat Telegram ichida kerak: oddiy brauzerda saytni kuttirmasin */
 let tgIn=/tgWebApp/.test(location.hash);try{tgIn=tgIn||!!sessionStorage.__telegram__initParams}catch{}
 if(tgIn)document.write('<script src="https://telegram.org/js/telegram-web-app.js"><\/script>')</script><script src="config.js"></script><script src="products.js"></script><script src="til.js?v=3"></script><script src="kiyin-til.js?v=2"></script><script src="app.js?v=9"></script><script type="module" src="kiyin.js?v=5"></script>
+<script src="call-sheet.js" data-accent="#3a2a1c" defer></script>
 </body></html>
