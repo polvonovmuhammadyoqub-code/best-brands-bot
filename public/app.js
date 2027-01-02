@@ -220,7 +220,7 @@ function measure(){vw=html.clientWidth;vh=document.querySelector('.stage').clien
 let y=scrollY,raf=0;const wake=()=>{if(!raf)raf=requestAnimationFrame(tick)};
 function tick(){raf=0;const t=scrollY,far=Math.abs(t-y)>vh*2.5;y=calm||far?t:y+(t-y)*.14;if(Math.abs(t-y)<.4)y=t;draw();if(y!==t)wake()}
 function draw(){
-  document.getElementById('top').classList.toggle('day',scrollY>kTop-50);
+  const hd=document.getElementById('top');hd.classList.toggle('day',scrollY>kTop-50);hd.classList.toggle('solid',scrollY>40);   // tepadagi qator ostidan matn ko'rinmasin
   const c=scrollY>kTop-vh*.5&&scrollY<($('savollar').hidden?$('aloqa'):$('savollar')).offsetTop-vh*.7;if(c!==inCat){inCat=c;miniShow()}
   tabSet();
   if(y<hTop+hLen+vh){
