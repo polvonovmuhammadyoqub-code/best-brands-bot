@@ -107,3 +107,5 @@ const TIL={
 "Erkaklar shimi: belida ikki taxlama, pochasi to‘pig‘igacha torayib boradi.":["Мужские брюки: две складки на поясе, сужаются к щиколотке.", "Men’s trousers: two pleats at the waist, tapering to the ankle."],
 "Keng va mayin erkaklar sharfi, cheti popukli. Palto va sviter bilan yaxshi turadi.":["Широкий мягкий мужской шарф с бахромой. Хорошо смотрится с пальто и свитером.", "Wide, soft men’s scarf with fringed ends. Goes well with a coat or sweater."]
 };
+/* pastki menyu */
+Object.assign(TIL,{'Bosh sahifa':['Главная','Home'],'Sevimlilar':['Избранное','Favourites'],'Savatcha':['Корзина','Cart'],'Asosiy menyu':['Главное меню','Main menu']});
